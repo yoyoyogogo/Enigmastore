@@ -1,444 +1,33 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI-ARCADE | Ultimate Gaming Hub</title>
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --accent: #00ff88;
-            --accent-2: #60efff;
-            --bg-dark: #05070a;
-            --sidebar-bg: #0d1117;
-            --card-bg: #161b22;
-            --text-main: #e6edf3;
-            --text-dim: #8b949e;
-            --danger: #ff4a4a;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
-            background-color: var(--bg-dark); 
-            color: var(--text-main); 
-            font-family: 'Rajdhani', sans-serif;
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* --- Sidebar --- */
-        nav {
-            width: 260px;
-            background: var(--sidebar-bg);
-            border-right: 1px solid rgba(255,255,255,0.05);
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
-            position: fixed;
-            height: 100vh;
-            z-index: 100;
-        }
-
-        .logo {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
-            font-weight: bold;
-            background: linear-gradient(to right, var(--accent), var(--accent-2));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 40px;
-            display: flex; align-items: center; gap: 10px;
-        }
-
-        .menu-item {
-            padding: 12px 15px;
-            border-radius: 8px;
-            color: var(--text-dim);
-            text-decoration: none;
-            margin-bottom: 5px;
-            transition: 0.3s;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .menu-item:hover, .menu-item.active {
-            background: rgba(0, 255, 136, 0.1);
-            color: var(--accent);
-        }
-
-        .friends-list {
-            margin-bottom: 20px;
-            display: flex;
-            flex-direction: column;
-            max-height: calc(100vh - 520px);
-            min-height: 150px;
-        }
-        
-        #friends-container {
-            overflow-y: auto;
-            overflow-x: hidden;
-            max-height: 200px;
-            padding-right: 5px;
-        }
-        
-        #friends-container::-webkit-scrollbar {
-            width: 4px;
-        }
-        
-        #friends-container::-webkit-scrollbar-track {
-            background: rgba(255,255,255,0.05);
-            border-radius: 10px;
-        }
-        
-        #friends-container::-webkit-scrollbar-thumb {
-            background: var(--accent);
-            border-radius: 10px;
-        }
-        
-        #friends-container::-webkit-scrollbar-thumb:hover {
-            background: var(--accent-2);
-        }
-
-        .friend {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 12px;
-            font-size: 0.9rem;
-        }
-
-        .status { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-
-        /* --- Main Content --- */
-        main { margin-left: 260px; flex: 1; padding: 40px; transition: 0.5s; }
-        
-        .page { display: none; animation: fadeIn 0.4s ease-out; }
-        .page.active { display: block; }
-
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .header-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 40px;
-        }
-
-        .search-bar {
-            background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.1);
-            padding: 12px 25px;
-            border-radius: 30px;
-            width: 400px;
-            color: white;
-            outline: none;
-        }
-
-        .hero {
-            height: 350px;
-            background: linear-gradient(90deg, rgba(0,0,0,0.8), transparent), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1000');
-            background-size: cover;
-            border-radius: 20px;
-            margin-bottom: 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 50px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .hero h2 { font-size: 3.5rem; font-family: 'Orbitron'; margin-bottom: 10px; line-height: 1; }
-        
-        /* --- Grid y Cards --- */
-        .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
-
-        .game-card {
-            background: var(--card-bg);
-            border-radius: 15px;
-            overflow: hidden;
-            transition: 0.3s;
-            border: 1px solid transparent;
-            cursor: pointer;
-        }
-
-        .game-card:hover { transform: translateY(-5px); border-color: var(--accent); }
-        .game-thumb { height: 160px; background: #21262d; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; background: linear-gradient(45deg, #161b22, #0d1117); }
-
-        .btn-play {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(to right, var(--accent), var(--accent-2));
-            border: none;
-            border-radius: 8px;
-            color: #000;
-            font-weight: bold;
-            cursor: pointer;
-            font-family: 'Orbitron';
-            font-size: 0.8rem;
-        }
-        
-        /* --- Vista de Detalles --- */
-        .details-container { max-width: 1000px; margin: 0 auto; }
-        .back-btn { color: var(--accent); cursor: pointer; margin-bottom: 20px; display: inline-block; font-size: 1.1rem; }
-        .back-btn:hover { text-decoration: underline; }
-        
-        .details-header { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-bottom: 40px; }
-        .main-img { width: 100%; height: 400px; background: #161b22; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 5rem; border: 1px solid rgba(255,255,255,0.1); }
-        
-        .side-info { background: var(--card-bg); padding: 25px; border-radius: 15px; display: flex; flex-direction: column; justify-content: space-between; }
-        .tag { background: rgba(255,255,255,0.05); padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; margin-right: 5px; display: inline-block; margin-bottom: 5px; }
-
-        .btn-action {
-            width: 100%; padding: 15px; background: var(--accent); border: none;
-            border-radius: 8px; color: #000; font-weight: bold; font-family: 'Orbitron';
-            cursor: pointer; margin-top: 20px; transition: 0.3s; font-size: 1rem;
-        }
-        .btn-action:hover { filter: brightness(1.2); box-shadow: 0 0 15px var(--accent); }
-        
-        /* --- Sistema de Amigos --- */
-        .friends-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        
-        .friends-title {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        
-        .friends-count {
-            font-size: 0.65rem;
-            color: var(--accent);
-            font-weight: normal;
-        }
-        
-        .add-friend-btn {
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            color: #000;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.75rem;
-            font-weight: bold;
-            transition: 0.3s;
-            box-shadow: 0 2px 8px rgba(0, 255, 136, 0.2);
-        }
-        
-        .add-friend-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.4);
-        }
-        
-        .friends-search {
-            width: 100%;
-            padding: 8px 10px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 8px;
-            color: var(--text-main);
-            font-size: 0.8rem;
-            margin-bottom: 12px;
-            font-family: 'Rajdhani', sans-serif;
-        }
-        
-        .friends-search:focus {
-            outline: none;
-            border-color: var(--accent);
-            background: rgba(255,255,255,0.08);
-        }
-        
-        .friend {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 6px;
-            font-size: 0.85rem;
-            padding: 6px 8px;
-            border-radius: 6px;
-            transition: 0.2s;
-            background: rgba(255,255,255,0.02);
-        }
-        
-        .friend:hover {
-            background: rgba(255,255,255,0.06);
-        }
-        
-        .friend-name {
-            flex: 1;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        
-        .friend-requests {
-            background: rgba(255, 136, 0, 0.1);
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            border-left: 3px solid var(--accent-2);
-        }
-        
-        .friend-request-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-        
-        .friend-request-btns {
-            display: flex;
-            gap: 5px;
-        }
-        
-        .friend-request-btns button {
-            padding: 3px 8px;
-            border: none;
-            border-radius: 3px;
-            cursor: pointer;
-            font-size: 0.7rem;
-            font-weight: bold;
-        }
-        
-        .accept-btn {
-            background: var(--accent);
-            color: #000;
-        }
-        
-        .reject-btn {
-            background: var(--danger);
-            color: white;
-        }
-
-        /* --- Reviews Section --- */
-        .reviews { margin-top: 50px; background: var(--card-bg); padding: 30px; border-radius: 20px; }
-        .review-item { border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 0; }
-        .review-user { color: var(--accent-2); font-weight: bold; margin-bottom: 5px; display: block; }
-
-        /* --- Footer --- */
-        footer { margin-top: 60px; padding: 40px 0; border-top: 1px solid rgba(255,255,255,0.05); text-align: center; color: var(--text-dim); }
-
-        /* --- Overlay Juego y Notificaciones --- */
-        #game-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.95); display: none; z-index: 2000;
-            flex-direction: column; align-items: center; justify-content: center;
-        }
-
-        #achievement-pop {
-            position: fixed; bottom: 20px; right: 20px;
-            background: var(--accent); color: black;
-            padding: 15px 25px; border-radius: 10px;
-            font-weight: bold; display: none;
-            animation: slideIn 0.5s ease; z-index: 3000;
-        }
-
-        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
-
-        .loading-text { font-family: 'Orbitron'; color: var(--accent); animation: pulse 1.5s infinite; margin-top: 20px; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-        /* Login Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        .modal-content {
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 10px;
-            width: 90%;
-            max-width: 400px;
-            border: 1px solid var(--accent);
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--text-main);
-        }
-        
-        .form-group input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 5px;
-            color: white;
-            font-size: 1rem;
-        }
-        
-        .btn {
-            background: linear-gradient(to right, var(--accent), var(--accent-2));
-            color: #000;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            width: 100%;
-            margin-top: 10px;
-        }
-        
-        .btn-secondary {
-            background: transparent;
-            border: 1px solid var(--accent);
-            color: var(--accent);
-        }
-        
-        .error-message {
-            color: var(--danger);
-            margin-top: 10px;
-            text-align: center;
-            display: none;
-        }
-        
-        .auth-toggle {
-            text-align: center;
-            margin-top: 15px;
-            color: var(--text-dim);
-            cursor: pointer;
-        }
-        
-        .auth-toggle:hover {
-            color: var(--accent);
-        }
-    </style>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
     <!-- Add Friend Modal -->
     <div id="addFriendModal" class="modal" style="display: none;">
         <div class="modal-content" style="position: relative; max-width: 400px;">
-            <span style="position: absolute; top: 15px; right: 20px; font-size: 1.8rem; cursor: pointer; color: var(--text-dim);" onclick="closeAddFriendModal()">&times;</span>
+            <span
+                style="position: absolute; top: 15px; right: 20px; font-size: 1.8rem; cursor: pointer; color: var(--text-dim);"
+                onclick="closeAddFriendModal()">&times;</span>
             <h2 style="text-align: center; margin-bottom: 20px; color: var(--accent);">Agregar Amigo</h2>
-            
+
             <div class="form-group">
                 <label for="friendUsername">Nombre de Usuario</label>
                 <input type="text" id="friendUsername" placeholder="Ingresa el nombre de usuario">
             </div>
-            
-            <button class="btn" onclick="sendFriendRequest()" style="width: 100%; background: linear-gradient(to right, var(--accent), var(--accent-2)); color: #000; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Orbitron';">Enviar Solicitud</button>
+
+            <button class="btn" onclick="sendFriendRequest()"
+                style="width: 100%; background: linear-gradient(to right, var(--accent), var(--accent-2)); color: #000; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Orbitron';">Enviar
+                Solicitud</button>
             <div class="error-message" id="addFriendError"></div>
         </div>
     </div>
@@ -446,7 +35,9 @@
     <!-- Login/Signup Modal -->
     <div id="authModal" class="modal">
         <div class="modal-content" style="position: relative;">
-            <span style="position: absolute; top: 15px; right: 20px; font-size: 1.8rem; cursor: pointer; color: var(--text-dim);" onclick="document.getElementById('authModal').style.display = 'none';">&times;</span>
+            <span
+                style="position: absolute; top: 15px; right: 20px; font-size: 1.8rem; cursor: pointer; color: var(--text-dim);"
+                onclick="document.getElementById('authModal').style.display = 'none';">&times;</span>
             <h2 style="text-align: center; margin-bottom: 20px; color: var(--accent);">Iniciar Sesión</h2>
             <div id="loginForm">
                 <div class="form-group">
@@ -461,7 +52,7 @@
                 <div class="error-message" id="loginError"></div>
                 <div class="auth-toggle" onclick="toggleAuthForm('register')">¿No tienes cuenta? Regístrate</div>
             </div>
-            
+
             <div id="registerForm" style="display: none;">
                 <div class="form-group">
                     <label for="registerName">Nombre de Usuario</label>
@@ -484,12 +75,17 @@
 
     <nav>
         <div class="logo"><span>⚡</span> AI-ARCADE</div>
-        <a href="#" class="menu-item active" id="menu-home" onclick="showPage('store-page'); setActiveMenu('menu-home'); return false;">🏠 Inicio / Explorar</a>
-        <a href="#" class="menu-item" id="menu-trends" onclick="showPage('trends-page'); setActiveMenu('menu-trends'); return false;">🔥 Tendencias Semanales</a>
-        <a href="#" class="menu-item" id="menu-library" onclick="showPage('library-page'); setActiveMenu('menu-library'); return false;">🕹️ Mi Biblioteca</a>
-        <a href="#" class="menu-item" id="menu-tournaments" onclick="showPage('tournaments-page'); setActiveMenu('menu-tournaments'); return false;">🏆 Torneos IA</a>
-        <a href="#" class="menu-item" id="menu-upload" onclick="showPage('upload-page'); setActiveMenu('menu-upload'); return false;">📤 Subir Juego</a>
-        
+        <a href="#" class="menu-item active" id="menu-home"
+            onclick="showPage('store-page'); setActiveMenu('menu-home'); return false;">🏠 Inicio / Explorar</a>
+        <a href="#" class="menu-item" id="menu-trends"
+            onclick="showPage('trends-page'); setActiveMenu('menu-trends'); return false;">🔥 Tendencias Semanales</a>
+        <a href="#" class="menu-item" id="menu-library"
+            onclick="showPage('library-page'); setActiveMenu('menu-library'); return false;">🕹️ Mi Biblioteca</a>
+        <a href="#" class="menu-item" id="menu-tournaments"
+            onclick="showPage('tournaments-page'); setActiveMenu('menu-tournaments'); return false;">🏆 Torneos IA</a>
+        <a href="#" class="menu-item" id="menu-upload"
+            onclick="showPage('upload-page'); setActiveMenu('menu-upload'); return false;">📤 Subir Juego</a>
+
         <div class="friends-list" style="margin-top: 15px;">
             <div class="friends-header">
                 <div class="friends-title">
@@ -498,25 +94,35 @@
                 </div>
                 <button class="add-friend-btn" onclick="openAddFriendModal()">+ AGREGAR</button>
             </div>
-            
+
             <div id="friend-requests-container"></div>
             <div id="friends-container">
-                <p style="font-size: 0.8rem; color: var(--text-dim); text-align: center; padding: 10px;">Cargando amigos...</p>
+                <p style="font-size: 0.8rem; color: var(--text-dim); text-align: center; padding: 10px;">Cargando
+                    amigos...</p>
             </div>
         </div>
 
         <div style="margin-top: auto;">
-            <div id="userProfileCard" style="display: none; background: rgba(0,255,136,0.08); padding: 10px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--accent);">
+            <div id="userProfileCard"
+                style="display: none; background: rgba(0,255,136,0.08); padding: 10px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--accent);">
                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-                    <div style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: bold; color: #000;" id="userAvatar">U</div>
+                    <div style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: bold; color: #000;"
+                        id="userAvatar">U</div>
                     <div style="flex: 1; overflow: hidden;">
-                        <div style="font-weight: bold; font-size: 0.85rem; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" id="userProfileName">Usuario</div>
+                        <div style="font-weight: bold; font-size: 0.85rem; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                            id="userProfileName">Usuario</div>
                         <div style="font-size: 0.65rem; color: var(--accent);" id="userStatus">Conectado</div>
                     </div>
                 </div>
-                <button onclick="logout()" style="width: 100%; background: rgba(255,255,255,0.08); border: none; padding: 6px; border-radius: 6px; color: var(--text-dim); cursor: pointer; font-size: 0.75rem; font-family: 'Rajdhani', sans-serif; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.12)'; this.style.color='var(--text-main)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'; this.style.color='var(--text-dim)'">Cerrar Sesión</button>
+                <button onclick="logout()"
+                    style="width: 100%; background: rgba(255,255,255,0.08); border: none; padding: 6px; border-radius: 6px; color: var(--text-dim); cursor: pointer; font-size: 0.75rem; font-family: 'Rajdhani', sans-serif; transition: 0.2s;"
+                    onmouseover="this.style.background='rgba(255,255,255,0.12)'; this.style.color='var(--text-main)'"
+                    onmouseout="this.style.background='rgba(255,255,255,0.08)'; this.style.color='var(--text-dim)'">Cerrar
+                    Sesión</button>
             </div>
-            <a href="#" class="menu-item" id="loginBtn" style="display: block;" onclick="document.getElementById('authModal').style.display = 'flex'; return false;">👤 Iniciar Sesión</a>
+            <a href="#" class="menu-item" id="loginBtn" style="display: block;"
+                onclick="document.getElementById('authModal').style.display = 'flex'; return false;">👤 Iniciar
+                Sesión</a>
         </div>
     </nav>
 
@@ -524,10 +130,13 @@
         <div class="header-bar">
             <input type="text" class="search-bar" placeholder="Buscar en la base de datos de juegos...">
             <div class="user-info">
-                <div id="userCredits" style="display: none; background: rgba(255,255,255,0.05); padding: 8px 15px; border-radius: 10px;">
+                <div id="userCredits"
+                    style="display: none; background: rgba(255,255,255,0.05); padding: 8px 15px; border-radius: 10px;">
                     💎 <b>0</b> Créditos
                 </div>
-                <button id="headerLoginBtn" style="display: block; background: linear-gradient(to right, var(--accent), var(--accent-2)); color: #000; border: none; padding: 8px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; font-family: 'Rajdhani', sans-serif;" onclick="document.getElementById('authModal').style.display = 'flex';">
+                <button id="headerLoginBtn"
+                    style="display: block; background: linear-gradient(to right, var(--accent), var(--accent-2)); color: #000; border: none; padding: 8px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; font-family: 'Rajdhani', sans-serif;"
+                    onclick="document.getElementById('authModal').style.display = 'flex';">
                     Iniciar Sesión
                 </button>
             </div>
@@ -538,28 +147,34 @@
             <div class="hero">
                 <p style="color: var(--accent); letter-spacing: 3px; margin-bottom: 10px;">DESTACADO DEL MES</p>
                 <h2>PROTO-TYPE<br>EVOLUTION</h2>
-                <p style="margin-top: 15px; max-width: 500px; color: var(--text-dim);">Entrena a tu propia IA para superar obstáculos en este laberinto infinito de luces neón.</p>
-                <button class="btn-play" style="width: 180px; margin-top: 20px;" onclick="viewDetails('snake')">VER DETALLES</button>
+                <p style="margin-top: 15px; max-width: 500px; color: var(--text-dim);">Entrena a tu propia IA para
+                    superar obstáculos en este laberinto infinito de luces neón.</p>
+                <button class="btn-play" style="width: 180px; margin-top: 20px;" onclick="viewDetails('snake')">VER
+                    DETALLES</button>
             </div>
 
             <h3 style="margin-bottom: 25px; font-family: 'Orbitron';">Sugeridos para ti</h3>
             <div class="games-grid" id="suggestedGamesGrid">
-                <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Cargando juegos...</p>
+                <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Cargando
+                    juegos...</p>
             </div>
 
             <h3 style="margin-bottom: 25px; margin-top: 50px; font-family: 'Orbitron';">Juegos Recientes</h3>
             <div class="games-grid" id="recentGamesGrid">
-                <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Cargando juegos...</p>
+                <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Cargando
+                    juegos...</p>
             </div>
 
             <h3 style="margin-bottom: 25px; margin-top: 50px; font-family: 'Orbitron';">Juegos Gratis</h3>
             <div class="games-grid" id="freeGamesGrid">
-                <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Cargando juegos...</p>
+                <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Cargando
+                    juegos...</p>
             </div>
 
             <h3 style="margin-bottom: 25px; margin-top: 50px; font-family: 'Orbitron';">Todos los Juegos</h3>
             <div class="games-grid" id="allGamesGrid">
-                <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Cargando juegos...</p>
+                <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Cargando
+                    juegos...</p>
             </div>
         </div>
 
@@ -567,29 +182,40 @@
         <div id="trends-page" class="page">
             <div class="details-container">
                 <div class="back-btn" onclick="showPage('store-page')">← Volver al inicio</div>
-                
-                <h2 style="font-family: 'Orbitron'; margin-bottom: 30px; color: var(--accent);">🔥 TENDENCIAS SEMANALES</h2>
-                
+
+                <h2 style="font-family: 'Orbitron'; margin-bottom: 30px; color: var(--accent);">🔥 TENDENCIAS SEMANALES
+                </h2>
+
                 <div style="margin-bottom: 40px;">
                     <h3 style="margin-bottom: 20px; color: var(--text-main);">Top Juegos Esta Semana</h3>
                     <div class="games-grid" id="topGamesGrid">
-                        <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Cargando juegos...</p>
+                        <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">
+                            Cargando juegos...</p>
                     </div>
                 </div>
 
                 <div>
                     <h3 style="margin-bottom: 20px; color: var(--text-main);">Estadísticas Globales</h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;" id="trendsStatsGrid">
-                        <div style="background: rgba(0,255,136,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(0,255,136,0.3);">
-                            <div style="font-size: 2rem; font-weight: bold; color: var(--accent); margin-bottom: 5px;">0</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;"
+                        id="trendsStatsGrid">
+                        <div
+                            style="background: rgba(0,255,136,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(0,255,136,0.3);">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--accent); margin-bottom: 5px;">0
+                            </div>
                             <div style="color: var(--text-dim); font-size: 0.9rem;">Total Descargas</div>
                         </div>
-                        <div style="background: rgba(255,136,0,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,136,0,0.3);">
-                            <div style="font-size: 2rem; font-weight: bold; color: var(--accent-2); margin-bottom: 5px;">0</div>
+                        <div
+                            style="background: rgba(255,136,0,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,136,0,0.3);">
+                            <div
+                                style="font-size: 2rem; font-weight: bold; color: var(--accent-2); margin-bottom: 5px;">
+                                0</div>
                             <div style="color: var(--text-dim); font-size: 0.9rem;">Juegos Disponibles</div>
                         </div>
-                        <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1);">
-                            <div style="font-size: 2rem; font-weight: bold; color: var(--text-main); margin-bottom: 5px;">0</div>
+                        <div
+                            style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1);">
+                            <div
+                                style="font-size: 2rem; font-weight: bold; color: var(--text-main); margin-bottom: 5px;">
+                                0</div>
                             <div style="color: var(--text-dim); font-size: 0.9rem;">Usuarios Registrados</div>
                         </div>
                     </div>
@@ -601,40 +227,49 @@
         <div id="library-page" class="page">
             <div class="details-container">
                 <div class="back-btn" onclick="showPage('store-page')">← Volver al inicio</div>
-                
+
                 <h2 style="font-family: 'Orbitron'; margin-bottom: 30px; color: var(--accent);">🕹️ MI BIBLIOTECA</h2>
-                
+
                 <div style="margin-bottom: 40px;">
                     <h3 style="color: var(--text-main); margin-bottom: 20px;">Mis Juegos Descargados</h3>
-                    
+
                     <div class="games-grid" id="myLibraryGamesGrid">
-                        <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No has descargado ningún juego aún</p>
+                        <p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No has
+                            descargado ningún juego aún</p>
                     </div>
                 </div>
 
                 <div style="margin-bottom: 40px;">
                     <h3 style="margin-bottom: 20px; color: var(--text-main);">Mis Estadísticas</h3>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
-                        <div style="background: rgba(0,255,136,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(0,255,136,0.3);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div
+                            style="background: rgba(0,255,136,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(0,255,136,0.3);">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                                 <span style="color: var(--text-dim); font-size: 0.9rem;">Total de Partidas</span>
                                 <span style="font-size: 1.5rem;">🎮</span>
                             </div>
                             <div style="font-size: 2rem; font-weight: bold; color: var(--accent);">127</div>
-                            <div style="color: var(--accent); font-size: 0.8rem; margin-top: 5px;">↗ +12 esta semana</div>
+                            <div style="color: var(--accent); font-size: 0.8rem; margin-top: 5px;">↗ +12 esta semana
+                            </div>
                         </div>
-                        
-                        <div style="background: rgba(255,136,0,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,136,0,0.3);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+
+                        <div
+                            style="background: rgba(255,136,0,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,136,0,0.3);">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                                 <span style="color: var(--text-dim); font-size: 0.9rem;">Tiempo Jugado</span>
                                 <span style="font-size: 1.5rem;">⏱️</span>
                             </div>
                             <div style="font-size: 2rem; font-weight: bold; color: var(--accent-2);">24h</div>
-                            <div style="color: var(--accent-2); font-size: 0.8rem; margin-top: 5px;">↗ +3h esta semana</div>
+                            <div style="color: var(--accent-2); font-size: 0.8rem; margin-top: 5px;">↗ +3h esta semana
+                            </div>
                         </div>
-                        
-                        <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+
+                        <div
+                            style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1);">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                                 <span style="color: var(--text-dim); font-size: 0.9rem;">Mejor Puntuación</span>
                                 <span style="font-size: 1.5rem;">🏆</span>
                             </div>
@@ -647,31 +282,39 @@
                 <div>
                     <h3 style="margin-bottom: 20px; color: var(--text-main);">Logros Recientes</h3>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-                        <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px;">
+                        <div
+                            style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px;">
                             <div style="font-size: 2.5rem;">🏆</div>
                             <div>
-                                <div style="font-weight: bold; color: var(--accent); font-size: 0.9rem;">Primera Victoria</div>
+                                <div style="font-weight: bold; color: var(--accent); font-size: 0.9rem;">Primera
+                                    Victoria</div>
                                 <div style="color: var(--text-dim); font-size: 0.75rem;">Gana tu primera partida</div>
                             </div>
                         </div>
-                        
-                        <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px;">
+
+                        <div
+                            style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px;">
                             <div style="font-size: 2.5rem;">⚡</div>
                             <div>
-                                <div style="font-weight: bold; color: var(--accent-2); font-size: 0.9rem;">Velocista</div>
-                                <div style="color: var(--text-dim); font-size: 0.75rem;">Completa 10 partidas rápidas</div>
+                                <div style="font-weight: bold; color: var(--accent-2); font-size: 0.9rem;">Velocista
+                                </div>
+                                <div style="color: var(--text-dim); font-size: 0.75rem;">Completa 10 partidas rápidas
+                                </div>
                             </div>
                         </div>
-                        
-                        <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px;">
+
+                        <div
+                            style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px;">
                             <div style="font-size: 2.5rem;">💎</div>
                             <div>
-                                <div style="font-weight: bold; color: var(--accent); font-size: 0.9rem;">Coleccionista</div>
+                                <div style="font-weight: bold; color: var(--accent); font-size: 0.9rem;">Coleccionista
+                                </div>
                                 <div style="color: var(--text-dim); font-size: 0.75rem;">Gana 1000 créditos</div>
                             </div>
                         </div>
-                        
-                        <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px; opacity: 0.5;">
+
+                        <div
+                            style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px; opacity: 0.5;">
                             <div style="font-size: 2.5rem;">🔒</div>
                             <div>
                                 <div style="font-weight: bold; color: var(--text-dim); font-size: 0.9rem;">Maestro</div>
@@ -687,93 +330,130 @@
         <div id="tournaments-page" class="page">
             <div class="details-container">
                 <div class="back-btn" onclick="showPage('store-page')">← Volver al inicio</div>
-                
+
                 <h2 style="font-family: 'Orbitron'; margin-bottom: 30px; color: var(--accent);">🏆 TORNEOS IA</h2>
-                
+
                 <div style="margin-bottom: 40px;">
                     <h3 style="margin-bottom: 20px; color: var(--text-main);">Torneos Activos</h3>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px;">
                         <!-- Torneo 1 -->
-                        <div style="background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,255,136,0.05)); border-radius: 12px; padding: 25px; border: 2px solid var(--accent); position: relative; overflow: hidden;">
-                            <div style="position: absolute; top: 15px; right: 15px; background: var(--accent); color: #000; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.75rem;">EN VIVO</div>
+                        <div
+                            style="background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,255,136,0.05)); border-radius: 12px; padding: 25px; border: 2px solid var(--accent); position: relative; overflow: hidden;">
+                            <div
+                                style="position: absolute; top: 15px; right: 15px; background: var(--accent); color: #000; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.75rem;">
+                                EN VIVO</div>
                             <div style="font-size: 2.5rem; margin-bottom: 10px;">🐍</div>
-                            <h4 style="font-family: 'Orbitron'; margin-bottom: 10px; color: var(--accent);">Snake Championship</h4>
-                            <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 15px;">Compite por el título de mejor jugador de Snake. ¡Demuestra tus habilidades!</p>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.85rem;">
+                            <h4 style="font-family: 'Orbitron'; margin-bottom: 10px; color: var(--accent);">Snake
+                                Championship</h4>
+                            <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 15px;">Compite por el
+                                título de mejor jugador de Snake. ¡Demuestra tus habilidades!</p>
+                            <div
+                                style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.85rem;">
                                 <div>
                                     <div style="color: var(--text-dim);">Premio</div>
-                                    <div style="color: var(--accent); font-weight: bold; font-size: 1.1rem;">💎 5,000</div>
+                                    <div style="color: var(--accent); font-weight: bold; font-size: 1.1rem;">💎 5,000
+                                    </div>
                                 </div>
                                 <div>
                                     <div style="color: var(--text-dim);">Participantes</div>
-                                    <div style="color: var(--text-main); font-weight: bold; font-size: 1.1rem;">247</div>
+                                    <div style="color: var(--text-main); font-weight: bold; font-size: 1.1rem;">247
+                                    </div>
                                 </div>
                                 <div>
                                     <div style="color: var(--text-dim);">Termina en</div>
-                                    <div style="color: var(--accent-2); font-weight: bold; font-size: 1.1rem;">2h 15m</div>
+                                    <div style="color: var(--accent-2); font-weight: bold; font-size: 1.1rem;">2h 15m
+                                    </div>
                                 </div>
                             </div>
-                            <button class="btn-play" style="width: 100%; margin-top: 10px;" onclick="launchGame('snake')">UNIRSE AHORA</button>
+                            <button class="btn-play" style="width: 100%; margin-top: 10px;"
+                                onclick="launchGame('snake')">UNIRSE AHORA</button>
                         </div>
 
                         <!-- Torneo 2 -->
-                        <div style="background: linear-gradient(135deg, rgba(255,136,0,0.1), rgba(255,136,0,0.05)); border-radius: 12px; padding: 25px; border: 2px solid var(--accent-2); position: relative; overflow: hidden;">
-                            <div style="position: absolute; top: 15px; right: 15px; background: var(--accent-2); color: #000; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.75rem;">PRÓXIMO</div>
+                        <div
+                            style="background: linear-gradient(135deg, rgba(255,136,0,0.1), rgba(255,136,0,0.05)); border-radius: 12px; padding: 25px; border: 2px solid var(--accent-2); position: relative; overflow: hidden;">
+                            <div
+                                style="position: absolute; top: 15px; right: 15px; background: var(--accent-2); color: #000; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.75rem;">
+                                PRÓXIMO</div>
                             <div style="font-size: 2.5rem; margin-bottom: 10px;">🏓</div>
-                            <h4 style="font-family: 'Orbitron'; margin-bottom: 10px; color: var(--accent-2);">Pong Masters</h4>
-                            <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 15px;">Torneo de eliminación directa. Solo los mejores llegarán a la final.</p>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.85rem;">
+                            <h4 style="font-family: 'Orbitron'; margin-bottom: 10px; color: var(--accent-2);">Pong
+                                Masters</h4>
+                            <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 15px;">Torneo de
+                                eliminación directa. Solo los mejores llegarán a la final.</p>
+                            <div
+                                style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.85rem;">
                                 <div>
                                     <div style="color: var(--text-dim);">Premio</div>
-                                    <div style="color: var(--accent-2); font-weight: bold; font-size: 1.1rem;">💎 3,500</div>
+                                    <div style="color: var(--accent-2); font-weight: bold; font-size: 1.1rem;">💎 3,500
+                                    </div>
                                 </div>
                                 <div>
                                     <div style="color: var(--text-dim);">Participantes</div>
-                                    <div style="color: var(--text-main); font-weight: bold; font-size: 1.1rem;">128/256</div>
+                                    <div style="color: var(--text-main); font-weight: bold; font-size: 1.1rem;">128/256
+                                    </div>
                                 </div>
                                 <div>
                                     <div style="color: var(--text-dim);">Comienza en</div>
-                                    <div style="color: var(--accent-2); font-weight: bold; font-size: 1.1rem;">5h 30m</div>
+                                    <div style="color: var(--accent-2); font-weight: bold; font-size: 1.1rem;">5h 30m
+                                    </div>
                                 </div>
                             </div>
-                            <button class="btn-play" style="width: 100%; margin-top: 10px; background: var(--accent-2);" onclick="launchGame('pong')">REGISTRARSE</button>
+                            <button class="btn-play" style="width: 100%; margin-top: 10px; background: var(--accent-2);"
+                                onclick="launchGame('pong')">REGISTRARSE</button>
                         </div>
 
                         <!-- Torneo 3 -->
-                        <div style="background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)); border-radius: 12px; padding: 25px; border: 2px solid rgba(255,255,255,0.2); position: relative; overflow: hidden;">
-                            <div style="position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.2); color: var(--text-main); padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.75rem;">SEMANAL</div>
+                        <div
+                            style="background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)); border-radius: 12px; padding: 25px; border: 2px solid rgba(255,255,255,0.2); position: relative; overflow: hidden;">
+                            <div
+                                style="position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.2); color: var(--text-main); padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.75rem;">
+                                SEMANAL</div>
                             <div style="font-size: 2.5rem; margin-bottom: 10px;">💎</div>
-                            <h4 style="font-family: 'Orbitron'; margin-bottom: 10px; color: var(--text-main);">Crypto Rush</h4>
-                            <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 15px;">Torneo semanal de minería. Acumula la mayor cantidad de créditos.</p>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.85rem;">
+                            <h4 style="font-family: 'Orbitron'; margin-bottom: 10px; color: var(--text-main);">Crypto
+                                Rush</h4>
+                            <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 15px;">Torneo semanal de
+                                minería. Acumula la mayor cantidad de créditos.</p>
+                            <div
+                                style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.85rem;">
                                 <div>
                                     <div style="color: var(--text-dim);">Premio</div>
-                                    <div style="color: var(--accent); font-weight: bold; font-size: 1.1rem;">💎 10,000</div>
+                                    <div style="color: var(--accent); font-weight: bold; font-size: 1.1rem;">💎 10,000
+                                    </div>
                                 </div>
                                 <div>
                                     <div style="color: var(--text-dim);">Participantes</div>
-                                    <div style="color: var(--text-main); font-weight: bold; font-size: 1.1rem;">892</div>
+                                    <div style="color: var(--text-main); font-weight: bold; font-size: 1.1rem;">892
+                                    </div>
                                 </div>
                                 <div>
                                     <div style="color: var(--text-dim);">Termina en</div>
-                                    <div style="color: var(--accent-2); font-weight: bold; font-size: 1.1rem;">3d 12h</div>
+                                    <div style="color: var(--accent-2); font-weight: bold; font-size: 1.1rem;">3d 12h
+                                    </div>
                                 </div>
                             </div>
-                            <button class="btn-play" style="width: 100%; margin-top: 10px; background: linear-gradient(to right, var(--accent), var(--accent-2));" onclick="launchGame('clicker')">PARTICIPAR</button>
+                            <button class="btn-play"
+                                style="width: 100%; margin-top: 10px; background: linear-gradient(to right, var(--accent), var(--accent-2));"
+                                onclick="launchGame('clicker')">PARTICIPAR</button>
                         </div>
                     </div>
                 </div>
 
                 <div style="margin-bottom: 40px;">
                     <h3 style="margin-bottom: 20px; color: var(--text-main);">Tabla de Clasificación Global</h3>
-                    <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1);">
+                    <div
+                        style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1);">
                         <!-- Top 1 -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: linear-gradient(90deg, rgba(0,255,136,0.1), transparent);">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: linear-gradient(90deg, rgba(0,255,136,0.1), transparent);">
                             <div style="display: flex; align-items: center; gap: 20px;">
-                                <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; color: #000; box-shadow: 0 0 20px var(--accent);">1</div>
+                                <div
+                                    style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; color: #000; box-shadow: 0 0 20px var(--accent);">
+                                    1</div>
                                 <div>
-                                    <div style="font-weight: bold; font-size: 1.1rem; color: var(--text-main);">ProGamer2024</div>
-                                    <div style="font-size: 0.85rem; color: var(--text-dim);">Nivel 45 • 2,450 victorias</div>
+                                    <div style="font-weight: bold; font-size: 1.1rem; color: var(--text-main);">
+                                        ProGamer2024</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim);">Nivel 45 • 2,450 victorias
+                                    </div>
                                 </div>
                             </div>
                             <div style="text-align: right;">
@@ -783,12 +463,17 @@
                         </div>
 
                         <!-- Top 2 -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: linear-gradient(90deg, rgba(255,136,0,0.1), transparent);">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: linear-gradient(90deg, rgba(255,136,0,0.1), transparent);">
                             <div style="display: flex; align-items: center; gap: 20px;">
-                                <div style="width: 50px; height: 50px; background: rgba(255,136,0,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; color: var(--accent-2);">2</div>
+                                <div
+                                    style="width: 50px; height: 50px; background: rgba(255,136,0,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; color: var(--accent-2);">
+                                    2</div>
                                 <div>
-                                    <div style="font-weight: bold; font-size: 1.1rem; color: var(--text-main);">AImaster</div>
-                                    <div style="font-size: 0.85rem; color: var(--text-dim);">Nivel 42 • 2,180 victorias</div>
+                                    <div style="font-weight: bold; font-size: 1.1rem; color: var(--text-main);">AImaster
+                                    </div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim);">Nivel 42 • 2,180 victorias
+                                    </div>
                                 </div>
                             </div>
                             <div style="text-align: right;">
@@ -798,24 +483,33 @@
                         </div>
 
                         <!-- Top 3 -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);">
                             <div style="display: flex; align-items: center; gap: 20px;">
-                                <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; color: var(--text-main);">3</div>
+                                <div
+                                    style="width: 50px; height: 50px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; color: var(--text-main);">
+                                    3</div>
                                 <div>
-                                    <div style="font-weight: bold; font-size: 1.1rem; color: var(--text-main);">CyberNinja</div>
-                                    <div style="font-size: 0.85rem; color: var(--text-dim);">Nivel 40 • 1,950 victorias</div>
+                                    <div style="font-weight: bold; font-size: 1.1rem; color: var(--text-main);">
+                                        CyberNinja</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim);">Nivel 40 • 1,950 victorias
+                                    </div>
                                 </div>
                             </div>
                             <div style="text-align: right;">
-                                <div style="color: var(--text-main); font-weight: bold; font-size: 1.3rem;">105,230</div>
+                                <div style="color: var(--text-main); font-weight: bold; font-size: 1.3rem;">105,230
+                                </div>
                                 <div style="font-size: 0.8rem; color: var(--text-dim);">puntos</div>
                             </div>
                         </div>
 
                         <!-- Resto -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05);">
                             <div style="display: flex; align-items: center; gap: 20px;">
-                                <div style="width: 40px; text-align: center; color: var(--text-dim); font-weight: bold;">4</div>
+                                <div
+                                    style="width: 40px; text-align: center; color: var(--text-dim); font-weight: bold;">
+                                    4</div>
                                 <div style="color: var(--text-main);">PixelWarrior</div>
                             </div>
                             <div style="color: var(--text-dim); font-weight: bold;">98,750</div>
@@ -823,7 +517,9 @@
 
                         <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px;">
                             <div style="display: flex; align-items: center; gap: 20px;">
-                                <div style="width: 40px; text-align: center; color: var(--text-dim); font-weight: bold;">5</div>
+                                <div
+                                    style="width: 40px; text-align: center; color: var(--text-dim); font-weight: bold;">
+                                    5</div>
                                 <div style="color: var(--text-main);">NeonDreamer</div>
                             </div>
                             <div style="color: var(--text-dim); font-weight: bold;">92,340</div>
@@ -834,26 +530,33 @@
                 <div>
                     <h3 style="margin-bottom: 20px; color: var(--text-main);">Próximos Torneos</h3>
                     <div style="display: grid; gap: 15px;">
-                        <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                        <div
+                            style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
                             <div style="display: flex; align-items: center; gap: 20px;">
                                 <div style="font-size: 2rem;">🎯</div>
                                 <div>
-                                    <div style="font-weight: bold; color: var(--text-main);">Torneo Mensual de Precisión</div>
-                                    <div style="font-size: 0.85rem; color: var(--text-dim);">Comienza en 2 días • Premio: 💎 15,000</div>
+                                    <div style="font-weight: bold; color: var(--text-main);">Torneo Mensual de Precisión
+                                    </div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim);">Comienza en 2 días •
+                                        Premio: 💎 15,000</div>
                                 </div>
                             </div>
-                            <button style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 8px; color: var(--text-main); cursor: pointer; font-size: 0.85rem; font-family: 'Rajdhani', sans-serif; font-weight: bold;">RECORDAR</button>
+                            <button
+                                style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 8px; color: var(--text-main); cursor: pointer; font-size: 0.85rem; font-family: 'Rajdhani', sans-serif; font-weight: bold;">RECORDAR</button>
                         </div>
 
-                        <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                        <div
+                            style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
                             <div style="display: flex; align-items: center; gap: 20px;">
                                 <div style="font-size: 2rem;">⚡</div>
                                 <div>
                                     <div style="font-weight: bold; color: var(--text-main);">Speed Run Challenge</div>
-                                    <div style="font-size: 0.85rem; color: var(--text-dim);">Comienza en 5 días • Premio: 💎 8,000</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-dim);">Comienza en 5 días •
+                                        Premio: 💎 8,000</div>
                                 </div>
                             </div>
-                            <button style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 8px; color: var(--text-main); cursor: pointer; font-size: 0.85rem; font-family: 'Rajdhani', sans-serif; font-weight: bold;">RECORDAR</button>
+                            <button
+                                style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 8px; color: var(--text-main); cursor: pointer; font-size: 0.85rem; font-family: 'Rajdhani', sans-serif; font-weight: bold;">RECORDAR</button>
                         </div>
                     </div>
                 </div>
@@ -864,29 +567,43 @@
         <div id="upload-page" class="page">
             <div class="details-container">
                 <div class="back-btn" onclick="showPage('store-page')">← Volver al inicio</div>
-                
+
                 <h2 style="font-family: 'Orbitron'; margin-bottom: 30px; color: var(--accent);">📤 SUBIR JUEGO</h2>
-                
+
                 <div style="max-width: 800px; margin: 0 auto;">
-                    <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 30px; border: 1px solid rgba(255,255,255,0.1);">
+                    <div
+                        style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 30px; border: 1px solid rgba(255,255,255,0.1);">
                         <form id="uploadGameForm" onsubmit="uploadGame(event)">
                             <!-- Nombre del Juego -->
                             <div class="form-group" style="margin-bottom: 25px;">
-                                <label style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Nombre del Juego *</label>
-                                <input type="text" id="gameName" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif;" placeholder="Ej: Super Adventure">
+                                <label
+                                    style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Nombre
+                                    del Juego *</label>
+                                <input type="text" id="gameName" required
+                                    style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif;"
+                                    placeholder="Ej: Super Adventure">
                             </div>
 
                             <!-- URL de la Imagen -->
                             <div class="form-group" style="margin-bottom: 25px;">
-                                <label style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">URL de la Imagen *</label>
-                                <input type="url" id="gameImage" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif;" placeholder="https://ejemplo.com/imagen.jpg">
-                                <small style="color: var(--text-dim); font-size: 0.8rem; margin-top: 5px; display: block;">Esta imagen se mostrará en la tarjeta del juego</small>
+                                <label
+                                    style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">URL
+                                    de la Imagen *</label>
+                                <input type="url" id="gameImage" required
+                                    style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif;"
+                                    placeholder="https://ejemplo.com/imagen.jpg">
+                                <small
+                                    style="color: var(--text-dim); font-size: 0.8rem; margin-top: 5px; display: block;">Esta
+                                    imagen se mostrará en la tarjeta del juego</small>
                             </div>
 
                             <!-- Categoría -->
                             <div class="form-group" style="margin-bottom: 25px;">
-                                <label style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Categoría *</label>
-                                <select id="gameCategory" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif; cursor: pointer;">
+                                <label
+                                    style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Categoría
+                                    *</label>
+                                <select id="gameCategory" required
+                                    style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif; cursor: pointer;">
                                     <option value="">Selecciona una categoría</option>
                                     <option value="Arcade">Arcade</option>
                                     <option value="Aventura">Aventura</option>
@@ -901,42 +618,66 @@
 
                             <!-- Descripción Corta -->
                             <div class="form-group" style="margin-bottom: 25px;">
-                                <label style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Descripción Corta *</label>
-                                <input type="text" id="gameShortDesc" required maxlength="100" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif;" placeholder="Una breve descripción del juego (máx. 100 caracteres)">
+                                <label
+                                    style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Descripción
+                                    Corta *</label>
+                                <input type="text" id="gameShortDesc" required maxlength="100"
+                                    style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif;"
+                                    placeholder="Una breve descripción del juego (máx. 100 caracteres)">
                             </div>
 
                             <!-- Descripción Larga -->
                             <div class="form-group" style="margin-bottom: 25px;">
-                                <label style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Descripción Completa *</label>
-                                <textarea id="gameLongDesc" required rows="5" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif; resize: vertical;" placeholder="Describe tu juego en detalle..."></textarea>
+                                <label
+                                    style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Descripción
+                                    Completa *</label>
+                                <textarea id="gameLongDesc" required rows="5"
+                                    style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif; resize: vertical;"
+                                    placeholder="Describe tu juego en detalle..."></textarea>
                             </div>
 
                             <!-- URL del Juego -->
                             <div class="form-group" style="margin-bottom: 25px;">
-                                <label style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">URL del Juego *</label>
-                                <input type="url" id="gameUrl" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif;" placeholder="https://ejemplo.com/juego">
-                                <small style="color: var(--text-dim); font-size: 0.8rem; margin-top: 5px; display: block;">Link donde está alojado tu juego</small>
+                                <label
+                                    style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">URL
+                                    del Juego *</label>
+                                <input type="url" id="gameUrl" required
+                                    style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif;"
+                                    placeholder="https://ejemplo.com/juego">
+                                <small
+                                    style="color: var(--text-dim); font-size: 0.8rem; margin-top: 5px; display: block;">Link
+                                    donde está alojado tu juego</small>
                             </div>
 
                             <!-- Precio -->
                             <div class="form-group" style="margin-bottom: 25px;">
-                                <label style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Precio (en créditos) *</label>
-                                <input type="number" id="gamePrice" required min="0" value="0" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif;" placeholder="0">
-                                <small style="color: var(--text-dim); font-size: 0.8rem; margin-top: 5px; display: block;">Pon 0 si es gratis</small>
+                                <label
+                                    style="display: block; color: var(--text-main); font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Precio
+                                    (en créditos) *</label>
+                                <input type="number" id="gamePrice" required min="0" value="0"
+                                    style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; font-family: 'Rajdhani', sans-serif;"
+                                    placeholder="0">
+                                <small
+                                    style="color: var(--text-dim); font-size: 0.8rem; margin-top: 5px; display: block;">Pon
+                                    0 si es gratis</small>
                             </div>
 
                             <!-- Botones -->
                             <div style="display: flex; gap: 15px; margin-top: 30px;">
-                                <button type="submit" class="btn-play" style="flex: 1; padding: 15px;">PUBLICAR JUEGO</button>
-                                <button type="button" onclick="showPage('store-page')" style="flex: 1; padding: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); cursor: pointer; font-weight: bold; font-family: 'Rajdhani', sans-serif;">CANCELAR</button>
+                                <button type="submit" class="btn-play" style="flex: 1; padding: 15px;">PUBLICAR
+                                    JUEGO</button>
+                                <button type="button" onclick="showPage('store-page')"
+                                    style="flex: 1; padding: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-main); cursor: pointer; font-weight: bold; font-family: 'Rajdhani', sans-serif;">CANCELAR</button>
                             </div>
                         </form>
 
-                        <div id="uploadSuccess" style="display: none; margin-top: 20px; padding: 15px; background: rgba(0,255,136,0.1); border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-align: center;">
+                        <div id="uploadSuccess"
+                            style="display: none; margin-top: 20px; padding: 15px; background: rgba(0,255,136,0.1); border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-align: center;">
                             ✅ ¡Juego publicado exitosamente!
                         </div>
 
-                        <div id="uploadError" style="display: none; margin-top: 20px; padding: 15px; background: rgba(255,0,0,0.1); border: 1px solid #ff0000; border-radius: 8px; color: #ff6b6b; text-align: center;">
+                        <div id="uploadError"
+                            style="display: none; margin-top: 20px; padding: 15px; background: rgba(255,0,0,0.1); border: 1px solid #ff0000; border-radius: 8px; color: #ff6b6b; text-align: center;">
                         </div>
                     </div>
 
@@ -944,7 +685,8 @@
                     <div style="margin-top: 40px;">
                         <h3 style="margin-bottom: 20px; color: var(--text-main);">Mis Juegos Publicados</h3>
                         <div id="myGamesContainer" style="display: grid; gap: 15px;">
-                            <p style="color: var(--text-dim); text-align: center; padding: 20px;">No has publicado ningún juego aún</p>
+                            <p style="color: var(--text-dim); text-align: center; padding: 20px;">No has publicado
+                                ningún juego aún</p>
                         </div>
                     </div>
                 </div>
@@ -955,13 +697,15 @@
         <div id="details-page" class="page">
             <div class="details-container">
                 <div class="back-btn" onclick="showPage('store-page')">← Volver a la tienda</div>
-                
+
                 <div class="details-header">
                     <div class="main-img" id="det-img">🎮</div>
                     <div class="side-info">
                         <div>
-                            <h2 id="det-title" style="font-family: 'Orbitron'; margin-bottom: 10px;">Nombre del Juego</h2>
-                            <p id="det-short-desc" style="color: var(--text-dim); margin-bottom: 20px;">Breve descripción del juego.</p>
+                            <h2 id="det-title" style="font-family: 'Orbitron'; margin-bottom: 10px;">Nombre del Juego
+                            </h2>
+                            <p id="det-short-desc" style="color: var(--text-dim); margin-bottom: 20px;">Breve
+                                descripción del juego.</p>
                             <div>
                                 <span class="tag">IA-GEN</span>
                                 <span class="tag">HTML5</span>
@@ -975,8 +719,9 @@
                 <div style="background: var(--card-bg); padding: 30px; border-radius: 15px;">
                     <h3 style="margin-bottom: 15px; color: var(--accent);">Acerca de este juego</h3>
                     <p id="det-long-desc" style="line-height: 1.6; color: var(--text-main);"></p>
-                    
-                    <h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--accent);">Requisitos de Red Neuronal</h3>
+
+                    <h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--accent);">Requisitos de Red Neuronal
+                    </h3>
                     <ul style="list-style: none; color: var(--text-dim);">
                         <li>• Navegador: Chrome / Edge (Recomendado)</li>
                         <li>• Latencia: < 20ms</li>
@@ -1009,1555 +754,22 @@
     </main>
 
     <div id="game-overlay">
-        <span style="position: absolute; top: 30px; right: 40px; font-size: 2.5rem; cursor: pointer;" onclick="closeGame()">&times;</span>
+        <span style="position: absolute; top: 30px; right: 40px; font-size: 2.5rem; cursor: pointer;"
+            onclick="closeGame()">&times;</span>
         <div id="loading-screen" style="text-align: center;">
             <div class="loading-text">SINCRONIZANDO NÚCLEO IA...</div>
         </div>
         <div id="game-actual-content" style="display: none; text-align: center;">
-            <div id="game-stat" style="font-size: 2rem; color: var(--accent); margin-bottom: 20px; font-family: 'Orbitron'; text-shadow: 0 0 10px var(--accent);">SCORE: 0</div>
+            <div id="game-stat"
+                style="font-size: 2rem; color: var(--accent); margin-bottom: 20px; font-family: 'Orbitron'; text-shadow: 0 0 10px var(--accent);">
+                SCORE: 0</div>
             <div id="game-container"></div>
         </div>
     </div>
 
     <div id="achievement-pop">¡LOGRO DESBLOQUEADO: PRIMEROS PASOS! 🏆</div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, set, get, update, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-        
-        // Your web app's Firebase configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyCw0v9mVUpOO8HYYfHLhyzkgIMfoBljJcQ",
-            authDomain: "fortnite-8012b.firebaseapp.com",
-            databaseURL: "https://fortnite-8012b-default-rtdb.firebaseio.com",
-            projectId: "fortnite-8012b",
-            storageBucket: "fortnite-8012b.firebasestorage.app",
-            messagingSenderId: "862924450554",
-            appId: "1:862924450554:web:b01ab7f85afa7965c2f743",
-            measurementId: "G-8Q997GYMM2"
-        };
-
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const database = getDatabase(app);
-        let currentUser = null;
-        
-        console.log('Firebase initialized successfully');
-        
-        // Datos de los juegos
-        const gameData = {
-            snake: {
-                title: "Neon Snake Pro",
-                emoji: "🐍",
-                short: "La evolución definitiva del clásico Snake.",
-                long: "Experimenta la adrenalina pura en un entorno de neón generado por algoritmos. En Neon Snake Pro, cada nodo que consumes aumenta no solo tu tamaño, sino también la complejidad del mapa. ¿Tienes los reflejos necesarios para dominar la red?",
-                type: "snake"
-            },
-            pong: {
-                title: "Cyber Pong 2077",
-                emoji: "🏓",
-                short: "Duelo épico contra una IA adaptativa.",
-                long: "No es el Pong de tu abuelo. Este simulador cuenta con una IA que aprende de tus movimientos en tiempo real. Cada rebote es un cálculo matemático perfecto. El primer humano en llegar a 10 puntos gana la libertad digital.",
-                type: "pong"
-            },
-            clicker: {
-                title: "Crypto Miner Idle",
-                emoji: "💎",
-                short: "Domina el mercado de las criptomonedas.",
-                long: "Haz clic para minar bloques de datos. Invierte tus ganancias en servidores cuánticos y granjas de procesamiento para convertirte en el usuario más rico de la AI-ARCADE. Un juego adictivo de progresión infinita.",
-                type: "clicker"
-            }
-        };
-
-        // Funciones de navegación
-        function showPage(pageId) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.getElementById(pageId).classList.add('active');
-            window.scrollTo(0, 0);
-        }
-        
-        // Cambiar menú activo
-        function setActiveMenu(menuId) {
-            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
-            document.getElementById(menuId).classList.add('active');
-            
-            // Cargar datos según la página
-            if (menuId === 'menu-upload') {
-                loadMyGames();
-            } else if (menuId === 'menu-trends') {
-                loadTrendsPage();
-            } else if (menuId === 'menu-library') {
-                loadLibraryPage();
-            }
-        }
-
-        function viewDetails(gameId) {
-            const data = gameData[gameId];
-            document.getElementById('det-title').innerText = data.title;
-            document.getElementById('det-img').innerText = data.emoji;
-            document.getElementById('det-short-desc').innerText = data.short;
-            document.getElementById('det-long-desc').innerText = data.long;
-            document.getElementById('det-play-btn').onclick = () => launchGame(data.type);
-            
-            showPage('details-page');
-        }
-
-        // Hacer funciones globales
-        window.showPage = showPage;
-        window.viewDetails = viewDetails;
-        
-        // ===== SISTEMA DE AMIGOS =====
-        
-        // Abrir/cerrar modal de agregar amigo
-        function openAddFriendModal() {
-            if (!currentUser) {
-                showAchievement('Debes iniciar sesión para agregar amigos');
-                return;
-            }
-            document.getElementById('addFriendModal').style.display = 'flex';
-        }
-        
-        function closeAddFriendModal() {
-            document.getElementById('addFriendModal').style.display = 'none';
-            document.getElementById('friendUsername').value = '';
-            document.getElementById('addFriendError').style.display = 'none';
-        }
-        
-        // Enviar solicitud de amistad
-        async function sendFriendRequest() {
-            const friendUsername = document.getElementById('friendUsername').value.trim();
-            const errorElement = document.getElementById('addFriendError');
-            
-            if (!friendUsername) {
-                showError(errorElement, 'Por favor ingresa un nombre de usuario');
-                return;
-            }
-            
-            if (!currentUser) {
-                showError(errorElement, 'Debes iniciar sesión');
-                return;
-            }
-            
-            try {
-                // Buscar el usuario
-                const usersRef = ref(database, 'users');
-                const snapshot = await get(usersRef);
-                const users = snapshot.val() || {};
-                
-                let friendId = null;
-                Object.keys(users).forEach((userId) => {
-                    if (users[userId].username.toLowerCase() === friendUsername.toLowerCase()) {
-                        friendId = userId;
-                    }
-                });
-                
-                if (!friendId) {
-                    showError(errorElement, 'Usuario no encontrado');
-                    return;
-                }
-                
-                if (friendId === currentUser.id) {
-                    showError(errorElement, 'No puedes agregarte a ti mismo');
-                    return;
-                }
-                
-                // Verificar si ya son amigos
-                const friendsRef = ref(database, `users/${currentUser.id}/friends/${friendId}`);
-                const friendCheck = await get(friendsRef);
-                
-                if (friendCheck.exists()) {
-                    showError(errorElement, 'Ya son amigos');
-                    return;
-                }
-                
-                // Verificar si ya hay una solicitud pendiente
-                const requestRef = ref(database, `users/${friendId}/friendRequests/${currentUser.id}`);
-                const requestCheck = await get(requestRef);
-                
-                if (requestCheck.exists()) {
-                    showError(errorElement, 'Ya enviaste una solicitud a este usuario');
-                    return;
-                }
-                
-                // Enviar solicitud
-                await set(requestRef, {
-                    from: currentUser.id,
-                    username: currentUser.username,
-                    timestamp: Date.now()
-                });
-                
-                showAchievement(`Solicitud enviada a ${friendUsername}`);
-                closeAddFriendModal();
-                
-            } catch (error) {
-                console.error('Error sending friend request:', error);
-                showError(errorElement, 'Error al enviar solicitud');
-            }
-        }
-        
-        // Aceptar solicitud de amistad
-        async function acceptFriendRequest(friendId, friendUsername) {
-            try {
-                const updates = {};
-                
-                // Agregar amigo a ambos usuarios
-                updates[`users/${currentUser.id}/friends/${friendId}`] = {
-                    username: friendUsername,
-                    since: Date.now()
-                };
-                
-                updates[`users/${friendId}/friends/${currentUser.id}`] = {
-                    username: currentUser.username,
-                    since: Date.now()
-                };
-                
-                // Eliminar solicitud
-                updates[`users/${currentUser.id}/friendRequests/${friendId}`] = null;
-                
-                await update(ref(database), updates);
-                
-                showAchievement(`Ahora eres amigo de ${friendUsername}`);
-                // loadFriends() ya no es necesario - se actualiza automáticamente
-                
-            } catch (error) {
-                console.error('Error accepting friend request:', error);
-                showAchievement('Error al aceptar solicitud');
-            }
-        }
-        
-        // Rechazar solicitud de amistad
-        async function rejectFriendRequest(friendId) {
-            try {
-                const requestRef = ref(database, `users/${currentUser.id}/friendRequests/${friendId}`);
-                await set(requestRef, null);
-                
-                showAchievement('Solicitud rechazada');
-                // loadFriends() ya no es necesario - se actualiza automáticamente
-                
-            } catch (error) {
-                console.error('Error rejecting friend request:', error);
-            }
-        }
-        
-        // Variables para listeners en tiempo real
-        let friendsListener = null;
-        let requestsListener = null;
-        let onlineCount = 0;
-        
-        // Filtrar amigos por búsqueda
-        function filterFriends(searchTerm) {
-            const friends = document.querySelectorAll('.friend');
-            const term = searchTerm.toLowerCase();
-            
-            friends.forEach(friend => {
-                const username = friend.querySelector('span').textContent.toLowerCase();
-                if (username.includes(term)) {
-                    friend.style.display = 'flex';
-                } else {
-                    friend.style.display = 'none';
-                }
-            });
-        }
-        
-        // Eliminar amigo
-        async function removeFriend(friendId, friendUsername) {
-            if (!confirm(`¿Seguro que quieres eliminar a ${friendUsername} de tus amigos?`)) {
-                return;
-            }
-            
-            try {
-                const updates = {};
-                updates[`users/${currentUser.id}/friends/${friendId}`] = null;
-                updates[`users/${friendId}/friends/${currentUser.id}`] = null;
-                
-                await update(ref(database), updates);
-                showAchievement(`${friendUsername} eliminado de tus amigos`);
-            } catch (error) {
-                console.error('Error removing friend:', error);
-                showAchievement('Error al eliminar amigo');
-            }
-        }
-        
-        // Actualizar contador de amigos en línea
-        function updateOnlineCount() {
-            // Contar directamente desde el DOM
-            const allFriends = document.querySelectorAll('.friend');
-            let count = 0;
-            allFriends.forEach(f => {
-                const dot = f.querySelector('.status');
-                if (dot && (
-                    dot.style.background.includes('136') || 
-                    dot.style.background.includes('rgb(0, 255, 136)') ||
-                    dot.style.background.includes('var(--accent)')
-                )) {
-                    count++;
-                }
-            });
-            onlineCount = count;
-            document.getElementById('friends-online-count').textContent = `${count} en línea`;
-        }
-        
-        // Reordenar lista de amigos
-        function sortFriendsList() {
-            const friendsContainer = document.getElementById('friends-container');
-            const friendElements = Array.from(friendsContainer.querySelectorAll('.friend'));
-            
-            if (friendElements.length === 0) return;
-            
-            // Ordenar: conectados primero
-            friendElements.sort((a, b) => {
-                const aDot = a.querySelector('.status');
-                const bDot = b.querySelector('.status');
-                
-                // Detectar si está online por el color del punto
-                const aOnline = aDot && (
-                    aDot.style.background.includes('136') || 
-                    aDot.style.background.includes('rgb(0, 255, 136)') ||
-                    aDot.style.background.includes('var(--accent)')
-                );
-                const bOnline = bDot && (
-                    bDot.style.background.includes('136') || 
-                    bDot.style.background.includes('rgb(0, 255, 136)') ||
-                    bDot.style.background.includes('var(--accent)')
-                );
-                
-                // Actualizar data-online
-                a.setAttribute('data-online', aOnline);
-                b.setAttribute('data-online', bOnline);
-                
-                if (aOnline && !bOnline) return -1;
-                if (!aOnline && bOnline) return 1;
-                
-                // Si ambos tienen el mismo estado, ordenar alfabéticamente
-                const aName = a.querySelector('.friend-name').textContent;
-                const bName = b.querySelector('.friend-name').textContent;
-                return aName.localeCompare(bName);
-            });
-            
-            // Limpiar y reordenar en el DOM
-            friendsContainer.innerHTML = '';
-            friendElements.forEach(el => friendsContainer.appendChild(el));
-        }
-        
-        // Cargar amigos y solicitudes en tiempo real
-        function loadFriends() {
-            if (!currentUser) {
-                document.getElementById('friends-container').innerHTML = '<p style=\"font-size: 0.8rem; color: var(--text-dim); text-align: center; padding: 10px;\">Inicia sesión para ver amigos</p>';
-                document.getElementById('friends-online-count').textContent = '0 en línea';
-                // Limpiar listeners si existen
-                if (friendsListener) friendsListener();
-                if (requestsListener) requestsListener();
-                return;
-            }
-            
-            try {
-                // Escuchar solicitudes de amistad en tiempo real
-                const requestsRef = ref(database, `users/${currentUser.id}/friendRequests`);
-                requestsListener = onValue(requestsRef, (snapshot) => {
-                    const requests = snapshot.val() || {};
-                    const requestsContainer = document.getElementById('friend-requests-container');
-                    
-                    if (Object.keys(requests).length > 0) {
-                        let requestsHTML = '<div class=\"friend-requests\"><p style=\"font-size: 0.7rem; color: var(--accent-2); margin-bottom: 8px; font-weight: bold;\">📬 SOLICITUDES PENDIENTES</p>';
-                        
-                        Object.keys(requests).forEach((friendId) => {
-                            const request = requests[friendId];
-                            requestsHTML += `
-                                <div class=\"friend-request-item\">
-                                    <span style=\"font-size: 0.85rem;\">👤 ${request.username}</span>
-                                    <div class=\"friend-request-btns\">
-                                        <button class=\"accept-btn\" onclick=\"acceptFriendRequest('${friendId}', '${request.username}')\">✓</button>
-                                        <button class=\"reject-btn\" onclick=\"rejectFriendRequest('${friendId}')\">✗</button>
-                                    </div>
-                                </div>
-                            `;
-                        });
-                        
-                        requestsHTML += '</div>';
-                        requestsContainer.innerHTML = requestsHTML;
-                    } else {
-                        requestsContainer.innerHTML = '';
-                    }
-                });
-                
-                // Escuchar lista de amigos en tiempo real
-                const friendsRef = ref(database, `users/${currentUser.id}/friends`);
-                friendsListener = onValue(friendsRef, async (snapshot) => {
-                    const friends = snapshot.val() || {};
-                    const friendsContainer = document.getElementById('friends-container');
-                    onlineCount = 0;
-                    
-                    if (Object.keys(friends).length > 0) {
-                        // Crear array de amigos con su estado
-                        const friendsArray = [];
-                        
-                        // Obtener estado de cada amigo
-                        for (const friendId of Object.keys(friends)) {
-                            const friend = friends[friendId];
-                            
-                            // Verificar estado inicial
-                            const friendDataSnapshot = await get(ref(database, `users/${friendId}`));
-                            const friendData = friendDataSnapshot.val();
-                            const lastLogin = friendData?.lastLogin;
-                            const currentGame = friendData?.currentGame || null;
-                            
-                            const isOnline = lastLogin && lastLogin !== 0 && (Date.now() - lastLogin < 300000);
-                            const statusColor = isOnline ? 'var(--accent)' : 'gray';
-                            
-                            if (isOnline) onlineCount++;
-                            
-                            // Determinar el texto de estado
-                            let statusDisplay = '';
-                            if (currentGame && isOnline) {
-                                statusDisplay = `Jugando a ${currentGame}`;
-                            } else if (isOnline) {
-                                statusDisplay = 'Conectado';
-                            } else {
-                                statusDisplay = 'Desconectado';
-                            }
-                            
-                            friendsArray.push({
-                                id: friendId,
-                                username: friend.username,
-                                isOnline: isOnline,
-                                statusColor: statusColor,
-                                statusDisplay: statusDisplay
-                            });
-                            
-                            // Escuchar cambios en el estado del amigo
-                            const friendDataRef = ref(database, `users/${friendId}`);
-                            onValue(friendDataRef, (friendSnapshot) => {
-                                const updatedFriendData = friendSnapshot.val();
-                                if (!updatedFriendData) return;
-                                
-                                const updatedLastLogin = updatedFriendData.lastLogin || 0;
-                                const updatedCurrentGame = updatedFriendData.currentGame || null;
-                                
-                                // Calcular si está online (última actividad en los últimos 5 minutos)
-                                const now = Date.now();
-                                const timeDiff = now - updatedLastLogin;
-                                const updatedIsOnline = updatedLastLogin !== 0 && timeDiff < 300000; // 5 minutos
-                                const updatedStatusColor = updatedIsOnline ? 'var(--accent)' : 'gray';
-                                
-                                // Determinar el texto de estado
-                                let updatedStatusDisplay = '';
-                                if (updatedCurrentGame && updatedIsOnline) {
-                                    updatedStatusDisplay = `Jugando a ${updatedCurrentGame}`;
-                                } else if (updatedIsOnline) {
-                                    updatedStatusDisplay = 'Conectado';
-                                } else {
-                                    updatedStatusDisplay = 'Desconectado';
-                                }
-                                
-                                // Actualizar el estado y reordenar
-                                const friendElement = document.querySelector(`[data-friend-id="${friendId}"]`);
-                                if (friendElement) {
-                                    const statusDot = friendElement.querySelector('.status');
-                                    
-                                    // Determinar si estaba online antes
-                                    const wasOnline = statusDot && (
-                                        statusDot.style.background.includes('136') || 
-                                        statusDot.style.background.includes('rgb(0, 255, 136)') ||
-                                        statusDot.style.background === 'var(--accent)'
-                                    );
-                                    
-                                    // Actualizar el punto de estado
-                                    if (statusDot) {
-                                        statusDot.style.background = updatedStatusColor;
-                                    }
-                                    friendElement.title = updatedStatusDisplay;
-                                    friendElement.setAttribute('data-online', updatedIsOnline);
-                                    
-                                    // Si cambió el estado online/offline, reordenar
-                                    if (wasOnline !== updatedIsOnline) {
-                                        console.log(`Estado cambió para ${friend.username}: ${wasOnline} -> ${updatedIsOnline}`);
-                                        sortFriendsList();
-                                    }
-                                    
-                                    // Recalcular contador
-                                    const allFriends = document.querySelectorAll('.friend');
-                                    onlineCount = 0;
-                                    allFriends.forEach(f => {
-                                        const dot = f.querySelector('.status');
-                                        if (dot && (dot.style.background.includes('136') || dot.style.background.includes('rgb(0, 255, 136)'))) {
-                                            onlineCount++;
-                                        }
-                                    });
-                                    updateOnlineCount();
-                                }
-                            });
-                        }
-                        
-                        // Ordenar amigos: conectados primero, luego desconectados
-                        friendsArray.sort((a, b) => {
-                            if (a.isOnline && !b.isOnline) return -1;
-                            if (!a.isOnline && b.isOnline) return 1;
-                            return a.username.localeCompare(b.username);
-                        });
-                        
-                        // Generar HTML ordenado
-                        let friendsHTML = '';
-                        friendsArray.forEach(friend => {
-                            friendsHTML += `
-                                <div class="friend" data-friend-id="${friend.id}" title="${friend.statusDisplay}" data-online="${friend.isOnline}">
-                                    <div class="status" style="background: ${friend.statusColor};"></div>
-                                    <span class="friend-name">${friend.username}</span>
-                                </div>
-                            `;
-                        });
-                        
-                        friendsContainer.innerHTML = friendsHTML;
-                        
-                        // Asegurar que esté ordenado después de un momento
-                        setTimeout(() => {
-                            sortFriendsList();
-                            // Actualizar contador después de que todo esté cargado
-                            updateOnlineCount();
-                        }, 100);
-                    } else {
-                        friendsContainer.innerHTML = '<p style=\"font-size: 0.8rem; color: var(--text-dim); text-align: center; padding: 10px;\">No tienes amigos aún<br><span style=\"font-size: 0.7rem;\">¡Agrega algunos!</span></p>';
-                        updateOnlineCount();
-                    }
-                });
-                
-            } catch (error) {
-                console.error('Error loading friends:', error);
-                document.getElementById('friends-container').innerHTML = '<p style=\"font-size: 0.8rem; color: var(--text-dim); text-align: center; padding: 10px;\">Error al cargar amigos</p>';
-            }
-        }
-        
-        // Hacer funciones globales
-        window.openAddFriendModal = openAddFriendModal;
-        window.closeAddFriendModal = closeAddFriendModal;
-        window.sendFriendRequest = sendFriendRequest;
-        window.acceptFriendRequest = acceptFriendRequest;
-        window.rejectFriendRequest = rejectFriendRequest;
-        window.filterFriends = filterFriends;
-        window.removeFriend = removeFriend;
-        
-        // Update UI based on auth state
-        function updateUIForAuthState(isLoggedIn) {
-            const user = isLoggedIn ? JSON.parse(localStorage.getItem('user')) : null;
-            
-            if (isLoggedIn && user) {
-                // User is logged in
-                document.getElementById('userProfileCard').style.display = 'block';
-                document.getElementById('loginBtn').style.display = 'none';
-                document.getElementById('headerLoginBtn').style.display = 'none';
-                document.getElementById('userProfileName').textContent = user.username;
-                document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
-                document.getElementById('userCredits').style.display = 'block';
-                document.getElementById('userCredits').innerHTML = `💎 <b>${user.credits || 0}</b> Créditos`;
-                
-                // Actualizar estado del usuario
-                updateUserStatus();
-            } else {
-                // User is logged out
-                document.getElementById('userProfileCard').style.display = 'none';
-                document.getElementById('loginBtn').style.display = 'block';
-                document.getElementById('headerLoginBtn').style.display = 'block';
-                document.getElementById('userCredits').style.display = 'none';
-                
-                // Clear any existing auth state
-                localStorage.removeItem('user');
-            }
-        }
-        
-        // Actualizar estado del usuario en su perfil
-        async function updateUserStatus() {
-            if (!currentUser || !currentUser.id) return;
-            
-            try {
-                const userDataRef = ref(database, `users/${currentUser.id}`);
-                onValue(userDataRef, (snapshot) => {
-                    const userData = snapshot.val();
-                    const currentGame = userData?.currentGame;
-                    const statusElement = document.getElementById('userStatus');
-                    
-                    if (statusElement) {
-                        if (currentGame) {
-                            statusElement.textContent = `Jugando a ${currentGame}`;
-                            statusElement.style.color = 'var(--accent-2)';
-                        } else {
-                            statusElement.textContent = 'Conectado';
-                            statusElement.style.color = 'var(--accent)';
-                        }
-                    }
-                });
-            } catch (error) {
-                console.error('Error updating user status:', error);
-            }
-        }
-        
-        // Sistema de heartbeat para mantener el estado en línea
-        let heartbeatInterval = null;
-        
-        function startHeartbeat() {
-            // Actualizar cada 60 segundos (1 minuto)
-            heartbeatInterval = setInterval(async () => {
-                if (currentUser && currentUser.id) {
-                    try {
-                        await update(ref(database, `users/${currentUser.id}`), {
-                            lastLogin: Date.now()
-                        });
-                    } catch (error) {
-                        console.error('Error updating heartbeat:', error);
-                    }
-                }
-            }, 60000); // 60 segundos
-        }
-        
-        function stopHeartbeat() {
-            if (heartbeatInterval) {
-                clearInterval(heartbeatInterval);
-                heartbeatInterval = null;
-            }
-        }
-        
-        // Detectar cuando el usuario cierra la pestaña o navegador
-        window.addEventListener('beforeunload', () => {
-            if (currentUser && currentUser.id) {
-                // Marcar como offline inmediatamente
-                try {
-                    // Usar fetch con keepalive para asegurar que se envíe
-                    fetch(`https://fortnite-8012b-default-rtdb.firebaseio.com/users/${currentUser.id}/lastLogin.json`, {
-                        method: 'PUT',
-                        body: JSON.stringify(0),
-                        keepalive: true,
-                        headers: {
-                            'Content-Type': 'application/json'
-                        }
-                    });
-                } catch (error) {
-                    console.error('Error updating status on close:', error);
-                }
-            }
-        });
-        
-        // Initialize UI based on localStorage and sync with database
-        document.addEventListener('DOMContentLoaded', async () => {
-            const user = JSON.parse(localStorage.getItem('user'));
-            
-            if (user && user.id) {
-                // User is logged in, sync data from database
-                try {
-                    const userRef = ref(database, 'users/' + user.id);
-                    const snapshot = await get(userRef);
-                    
-                    if (snapshot.exists()) {
-                        const userData = snapshot.val();
-                        
-                        // Update localStorage with fresh data
-                        const updatedUser = {
-                            id: user.id,
-                            username: userData.username,
-                            credits: userData.credits || 0
-                        };
-                        localStorage.setItem('user', JSON.stringify(updatedUser));
-                        
-                        // Asignar currentUser con el id incluido
-                        currentUser = {
-                            ...userData,
-                            id: user.id
-                        };
-                        
-                        // Actualizar lastLogin inmediatamente al cargar la página
-                        await update(ref(database, `users/${user.id}`), {
-                            lastLogin: Date.now()
-                        });
-                        
-                        // Update UI with fresh data
-                        updateUIForAuthState(true);
-                        loadFriends(); // Cargar amigos
-                        
-                        // Iniciar heartbeat
-                        startHeartbeat();
-                    } else {
-                        // User not found in database, clear session
-                        localStorage.removeItem('user');
-                        updateUIForAuthState(false);
-                    }
-                } catch (error) {
-                    console.error('Error syncing user data:', error);
-                    // Still show UI with cached data
-                    updateUIForAuthState(true);
-                    loadFriends(); // Cargar amigos
-                    startHeartbeat();
-                }
-            } else {
-                updateUIForAuthState(false);
-                loadFriends(); // Mostrar mensaje de login
-            }
-            
-            // Initialize auth modal
-            const modal = document.getElementById('authModal');
-            window.onclick = function(event) {
-                if (event.target === modal) {
-                    modal.style.display = 'none';
-                }
-            };
-        });
-        
-        // Toggle between login and register forms
-        function toggleAuthForm(formType) {
-            const loginForm = document.getElementById('loginForm');
-            const registerForm = document.getElementById('registerForm');
-            const modalTitle = document.querySelector('#authModal h2');
-            
-            if (formType === 'register') {
-                loginForm.style.display = 'none';
-                registerForm.style.display = 'block';
-                if (modalTitle) modalTitle.textContent = 'Crear Cuenta';
-            } else {
-                loginForm.style.display = 'block';
-                registerForm.style.display = 'none';
-                if (modalTitle) modalTitle.textContent = 'Iniciar Sesión';
-            }
-        }
-        
-        // Call toggleAuthForm on page load to set initial state
-        document.addEventListener('DOMContentLoaded', () => {
-            toggleAuthForm('login');
-            // Cargar juegos de la tienda
-            loadStoreGames();
-        });
-        
-        // Make functions globally accessible
-        window.toggleAuthForm = toggleAuthForm;
-        window.login = login;
-        window.register = register;
-        window.logout = logout;
-        window.setActiveMenu = setActiveMenu;
-        window.showPage = showPage;
-        
-        // Register new user
-        async function register() {
-            const username = document.getElementById('registerName').value.trim();
-            const password = document.getElementById('registerPassword').value;
-            const confirmPassword = document.getElementById('registerConfirmPassword').value;
-            const errorElement = document.getElementById('registerError');
-            
-            // Show loading state
-            const registerBtn = document.querySelector('#registerForm .btn');
-            const originalBtnText = registerBtn.textContent;
-            registerBtn.disabled = true;
-            registerBtn.textContent = 'Creando cuenta...';
-            
-            // Reset error
-            errorElement.textContent = '';
-            errorElement.style.display = 'none';
-            
-            // Validations
-            if (!username) {
-                showError(errorElement, 'Por favor ingresa un nombre de usuario');
-                registerBtn.disabled = false;
-                registerBtn.textContent = originalBtnText;
-                return;
-            }
-            
-            if (username.length < 3) {
-                showError(errorElement, 'El nombre de usuario debe tener al menos 3 caracteres');
-                registerBtn.disabled = false;
-                registerBtn.textContent = originalBtnText;
-                return;
-            }
-            
-            if (password.length < 6) {
-                showError(errorElement, 'La contraseña debe tener al menos 6 caracteres');
-                registerBtn.disabled = false;
-                registerBtn.textContent = originalBtnText;
-                return;
-            }
-            
-            if (password !== confirmPassword) {
-                showError(errorElement, 'Las contraseñas no coinciden');
-                registerBtn.disabled = false;
-                registerBtn.textContent = originalBtnText;
-                return;
-            }
-            
-            try {
-                // Check if username already exists
-                const usersRef = ref(database, 'users');
-                const snapshot = await get(usersRef);
-                const users = snapshot.val() || {};
-                
-                let existingUser = null;
-                Object.keys(users).forEach((userId) => {
-                    if (users[userId] && users[userId].username && users[userId].username.toLowerCase() === username.toLowerCase()) {
-                        existingUser = users[userId];
-                    }
-                });
-                
-                if (existingUser) {
-                    showError(errorElement, 'Este nombre de usuario ya está en uso');
-                    registerBtn.disabled = false;
-                    registerBtn.textContent = originalBtnText;
-                    return;
-                }
-                
-                // Create new user
-                const userId = Date.now().toString();
-                const userData = {
-                    id: userId,
-                    username: username,
-                    password: password, // En producción, deberías hashear esto
-                    credits: 0,
-                    createdAt: Date.now(),
-                    lastLogin: Date.now()
-                };
-                
-                // Save to database
-                await set(ref(database, 'users/' + userId), userData);
-                
-                // Set current user con id incluido
-                currentUser = {
-                    ...userData,
-                    id: userId
-                };
-                
-                // Save to localStorage
-                localStorage.setItem('user', JSON.stringify({
-                    id: userId,
-                    username: username,
-                    credits: 0
-                }));
-                
-                // Update UI
-                updateUIForAuthState(true);
-                document.getElementById('authModal').style.display = 'none';
-                
-                // Show success message
-                showAchievement('¡Bienvenido a AI-ARCADE! Tu cuenta ha sido creada.');
-                
-                // Clear form
-                document.getElementById('registerName').value = '';
-                document.getElementById('registerPassword').value = '';
-                document.getElementById('registerConfirmPassword').value = '';
-                
-                // Cargar amigos
-                loadFriends();
-                
-                // Iniciar heartbeat
-                startHeartbeat();
-                
-                // Actualizar tendencias si estamos en esa página
-                const currentPage = document.querySelector('.page:not([style*="display: none"])');
-                if (currentPage && currentPage.id === 'trends-page') {
-                    loadTrendsPage();
-                }
-                
-            } catch (error) {
-                console.error('Registration error:', error);
-                showError(errorElement, 'Error al crear la cuenta. Por favor intenta de nuevo.');
-            } finally {
-                registerBtn.disabled = false;
-                registerBtn.textContent = originalBtnText;
-            }
-        }
-        
-        // Login user
-        async function login() {
-            const username = document.getElementById('loginUsername').value.trim();
-            const password = document.getElementById('loginPassword').value;
-            const errorElement = document.getElementById('loginError');
-            
-            if (!username || !password) {
-                showError(errorElement, 'Por favor completa todos los campos');
-                return;
-            }
-            
-            // Show loading state
-            const loginBtn = document.querySelector('#loginForm .btn');
-            const loginBtnText = loginBtn.textContent;
-            loginBtn.disabled = true;
-            loginBtn.textContent = 'Iniciando...';
-            
-            try {
-                // Get all users
-                const usersRef = ref(database, 'users');
-                const snapshot = await get(usersRef);
-                const users = snapshot.val() || {};
-                
-                // Find user by username
-                let foundUser = null;
-                let foundUserId = null;
-                Object.keys(users).forEach((userId) => {
-                    if (users[userId] && users[userId].username && users[userId].username.toLowerCase() === username.toLowerCase()) {
-                        foundUser = users[userId];
-                        foundUserId = userId;
-                    }
-                });
-                
-                if (!foundUser) {
-                    showError(errorElement, 'Usuario o contraseña incorrectos');
-                    loginBtn.disabled = false;
-                    loginBtn.textContent = loginBtnText;
-                    return;
-                }
-                
-                // Check password
-                if (foundUser.password !== password) {
-                    showError(errorElement, 'Usuario o contraseña incorrectos');
-                    loginBtn.disabled = false;
-                    loginBtn.textContent = loginBtnText;
-                    return;
-                }
-                
-                // Update last login
-                await update(ref(database, 'users/' + foundUserId), {
-                    lastLogin: Date.now()
-                });
-                
-                // Set current user con id incluido
-                currentUser = {
-                    ...foundUser,
-                    id: foundUserId
-                };
-                
-                // Save to localStorage
-                localStorage.setItem('user', JSON.stringify({
-                    id: foundUserId,
-                    username: foundUser.username,
-                    credits: foundUser.credits || 0
-                }));
-                
-                // Update UI
-                updateUIForAuthState(true);
-                document.getElementById('authModal').style.display = 'none';
-                
-                // Show welcome message
-                showAchievement(`¡Bienvenido de nuevo, ${foundUser.username}!`);
-                
-                // Clear form
-                document.getElementById('loginUsername').value = '';
-                document.getElementById('loginPassword').value = '';
-                
-                // Cargar amigos
-                loadFriends();
-                
-                // Iniciar heartbeat
-                startHeartbeat();
-                
-                // Actualizar tendencias si estamos en esa página
-                const currentPage = document.querySelector('.page:not([style*="display: none"])');
-                if (currentPage && currentPage.id === 'trends-page') {
-                    loadTrendsPage();
-                }
-                
-            } catch (error) {
-                console.error('Login error:', error);
-                showError(errorElement, 'Error al iniciar sesión. Por favor intenta de nuevo.');
-            } finally {
-                loginBtn.disabled = false;
-                loginBtn.textContent = loginBtnText;
-            }
-        }
-        
-        // Logout user
-        async function logout() {
-            // Detener heartbeat
-            stopHeartbeat();
-            
-            if (currentUser && currentUser.id) {
-                // Actualizar lastLogin a 0 para marcar como offline
-                try {
-                    await update(ref(database, `users/${currentUser.id}`), {
-                        lastLogin: 0
-                    });
-                } catch (error) {
-                    console.error('Error updating logout status:', error);
-                }
-            }
-            
-            currentUser = null;
-            localStorage.removeItem('user');
-            updateUIForAuthState(false);
-            loadFriends(); // Actualizar lista de amigos
-            showAchievement('Has cerrado sesión correctamente');
-        }
-        
-        // Show error message
-        function showError(element, message) {
-            element.textContent = message;
-            element.style.display = 'block';
-            setTimeout(() => {
-                element.style.display = 'none';
-            }, 5000);
-        }
-        
-        // Lógica de juegos
-        const overlay = document.getElementById('game-overlay');
-        const loader = document.getElementById('loading-screen');
-        const gameContent = document.getElementById('game-actual-content');
-        const container = document.getElementById('game-container');
-        const stat = document.getElementById('game-stat');
-        const achievement = document.getElementById('achievement-pop');
-        let gameInterval;
-        let score = 0;
-
-        function showAchievement(text) {
-            achievement.innerText = text;
-            achievement.style.display = 'block';
-            setTimeout(() => { achievement.style.display = 'none'; }, 3000);
-        }
-
-        async function launchGame(type) {
-            overlay.style.display = 'flex';
-            loader.style.display = 'block';
-            gameContent.style.display = 'none';
-            container.innerHTML = '';
-            score = 0;
-            stat.innerText = "SCORE: 0";
-            
-            // Actualizar estado en Firebase
-            if (currentUser && currentUser.id) {
-                try {
-                    const gameNames = {
-                        'snake': 'Neon Snake',
-                        'pong': 'Cyber Pong',
-                        'clicker': 'Crypto Miner'
-                    };
-                    await update(ref(database, `users/${currentUser.id}`), {
-                        currentGame: gameNames[type] || type
-                    });
-                } catch (error) {
-                    console.error('Error updating game status:', error);
-                }
-            }
-
-            // Simular carga de IA
-            setTimeout(() => {
-                loader.style.display = 'none';
-                gameContent.style.display = 'block';
-                if(type === 'snake') initSnake();
-                if(type === 'pong') initPong();
-                if(type === 'clicker') initClicker();
-            }, 1500);
-        }
-        
-        // Hacer función global
-        window.launchGame = launchGame;
-        
-        // Función para subir juego
-        async function uploadGame(event) {
-            event.preventDefault();
-            
-            if (!currentUser || !currentUser.id) {
-                document.getElementById('uploadError').textContent = '❌ Debes iniciar sesión para subir un juego';
-                document.getElementById('uploadError').style.display = 'block';
-                setTimeout(() => {
-                    document.getElementById('uploadError').style.display = 'none';
-                }, 3000);
-                return;
-            }
-            
-            const gameName = document.getElementById('gameName').value;
-            const gameImage = document.getElementById('gameImage').value;
-            const gameCategory = document.getElementById('gameCategory').value;
-            const gameShortDesc = document.getElementById('gameShortDesc').value;
-            const gameLongDesc = document.getElementById('gameLongDesc').value;
-            const gameUrl = document.getElementById('gameUrl').value;
-            const gamePrice = parseInt(document.getElementById('gamePrice').value);
-            
-            try {
-                const gameId = Date.now().toString();
-                const gameData = {
-                    id: gameId,
-                    name: gameName,
-                    image: gameImage,
-                    category: gameCategory,
-                    shortDescription: gameShortDesc,
-                    longDescription: gameLongDesc,
-                    url: gameUrl,
-                    price: gamePrice,
-                    author: currentUser.username,
-                    authorId: currentUser.id,
-                    createdAt: Date.now(),
-                    downloads: 0,
-                    rating: 0
-                };
-                
-                // Guardar en Firebase
-                await set(ref(database, `games/${gameId}`), gameData);
-                
-                // Mostrar mensaje de éxito
-                document.getElementById('uploadSuccess').style.display = 'block';
-                document.getElementById('uploadGameForm').reset();
-                
-                // Ocultar mensaje después de 3 segundos
-                setTimeout(() => {
-                    document.getElementById('uploadSuccess').style.display = 'none';
-                }, 3000);
-                
-                // Recargar mis juegos
-                loadMyGames();
-                
-            } catch (error) {
-                console.error('Error uploading game:', error);
-                document.getElementById('uploadError').textContent = '❌ Error al publicar el juego. Intenta de nuevo.';
-                document.getElementById('uploadError').style.display = 'block';
-                setTimeout(() => {
-                    document.getElementById('uploadError').style.display = 'none';
-                }, 3000);
-            }
-        }
-        
-        // Cargar mis juegos publicados
-        async function loadMyGames() {
-            if (!currentUser || !currentUser.id) return;
-            
-            try {
-                const gamesRef = ref(database, 'games');
-                const snapshot = await get(gamesRef);
-                
-                if (snapshot.exists()) {
-                    const allGames = snapshot.val();
-                    const myGames = Object.values(allGames).filter(game => game.authorId === currentUser.id);
-                    
-                    const container = document.getElementById('myGamesContainer');
-                    
-                    if (myGames.length > 0) {
-                        let html = '';
-                        myGames.forEach(game => {
-                            html += `
-                                <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
-                                    <div style="display: flex; align-items: center; gap: 20px;">
-                                        <img src="${game.image}" alt="${game.name}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;" onerror="this.style.display='none'">
-                                        <div>
-                                            <div style="font-weight: bold; color: var(--text-main); font-size: 1.1rem;">${game.name}</div>
-                                            <div style="font-size: 0.85rem; color: var(--text-dim);">${game.category} • ${game.price === 0 ? 'GRATIS' : game.price + ' créditos'}</div>
-                                            <div style="font-size: 0.8rem; color: var(--accent); margin-top: 5px;">${game.downloads} descargas</div>
-                                        </div>
-                                    </div>
-                                    <button onclick="deleteGame('${game.id}')" style="background: rgba(255,0,0,0.2); border: 1px solid #ff0000; padding: 8px 15px; border-radius: 8px; color: #ff6b6b; cursor: pointer; font-size: 0.85rem; font-family: 'Rajdhani', sans-serif; font-weight: bold;">ELIMINAR</button>
-                                </div>
-                            `;
-                        });
-                        container.innerHTML = html;
-                    } else {
-                        container.innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 20px;">No has publicado ningún juego aún</p>';
-                    }
-                }
-            } catch (error) {
-                console.error('Error loading my games:', error);
-            }
-        }
-        
-        // Eliminar juego
-        async function deleteGame(gameId) {
-            if (!confirm('¿Estás seguro de que quieres eliminar este juego?')) return;
-            
-            try {
-                await set(ref(database, `games/${gameId}`), null);
-                showAchievement('Juego eliminado correctamente');
-                loadMyGames();
-            } catch (error) {
-                console.error('Error deleting game:', error);
-                showAchievement('Error al eliminar el juego');
-            }
-        }
-        
-        // Hacer funciones globales
-        window.uploadGame = uploadGame;
-        window.deleteGame = deleteGame;
-        
-        // Cargar juegos en la tienda
-        async function loadStoreGames() {
-            try {
-                const gamesRef = ref(database, 'games');
-                const snapshot = await get(gamesRef);
-                
-                if (snapshot.exists()) {
-                    const allGames = Object.values(snapshot.val());
-                    
-                    // Sugeridos para ti (aleatorios, máximo 6)
-                    const shuffled = [...allGames].sort(() => 0.5 - Math.random());
-                    const suggestedGames = shuffled.slice(0, 6);
-                    displayGames(suggestedGames, 'suggestedGamesGrid');
-                    
-                    // Juegos recientes (últimos 6)
-                    const recentGames = allGames.sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
-                    displayGames(recentGames, 'recentGamesGrid');
-                    
-                    // Juegos gratis (primeros 6)
-                    const freeGames = allGames.filter(game => game.price === 0).slice(0, 6);
-                    displayGames(freeGames, 'freeGamesGrid');
-                    
-                    // Todos los juegos
-                    displayGames(allGames, 'allGamesGrid');
-                } else {
-                    // No hay juegos, mostrar mensaje
-                    document.getElementById('suggestedGamesGrid').innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No hay juegos disponibles aún. ¡Sé el primero en subir uno!</p>';
-                    document.getElementById('recentGamesGrid').innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No hay juegos disponibles aún. ¡Sé el primero en subir uno!</p>';
-                    document.getElementById('freeGamesGrid').innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No hay juegos gratis disponibles</p>';
-                    document.getElementById('allGamesGrid').innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No hay juegos disponibles</p>';
-                }
-            } catch (error) {
-                console.error('Error loading store games:', error);
-            }
-        }
-        
-        // Mostrar juegos en un grid
-        function displayGames(games, containerId) {
-            const container = document.getElementById(containerId);
-            
-            if (games.length === 0) {
-                container.innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No hay juegos en esta categoría</p>';
-                return;
-            }
-            
-            let html = '';
-            games.forEach(game => {
-                html += `
-                    <div class="game-card" onclick="viewGameDetails('${game.id}')" style="cursor: pointer;">
-                        <div class="game-thumb" style="background-image: url('${game.image}'); background-size: cover; background-position: center;"></div>
-                        <div class="game-info" style="padding: 20px;">
-                            <h4>${game.name}</h4>
-                            <p style="color: var(--text-dim); font-size: 0.9rem;">${game.category}</p>
-                            <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-                                <p style="font-weight: bold; color: var(--accent);">${game.price === 0 ? 'GRATIS' : '💎 ' + game.price}</p>
-                                <p style="font-size: 0.8rem; color: var(--text-dim);">por ${game.author}</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-            
-            container.innerHTML = html;
-        }
-        
-        // Ver detalles de un juego de la tienda
-        async function viewGameDetails(gameId) {
-            try {
-                const gameRef = ref(database, `games/${gameId}`);
-                const snapshot = await get(gameRef);
-                
-                if (snapshot.exists()) {
-                    const game = snapshot.val();
-                    
-                    document.getElementById('det-title').innerText = game.name;
-                    document.getElementById('det-img').style.backgroundImage = `url('${game.image}')`;
-                    document.getElementById('det-img').style.backgroundSize = 'cover';
-                    document.getElementById('det-img').style.backgroundPosition = 'center';
-                    document.getElementById('det-img').innerText = '';
-                    document.getElementById('det-short-desc').innerText = game.shortDescription;
-                    document.getElementById('det-long-desc').innerText = game.longDescription;
-                    
-                    // Botón de jugar
-                    const playBtn = document.getElementById('det-play-btn');
-                    playBtn.onclick = async () => {
-                        window.open(game.url, '_blank');
-                        
-                        // Verificar si ya está en la biblioteca
-                        const isInLibrary = await checkIfInLibrary(gameId);
-                        
-                        if (!isInLibrary) {
-                            // Solo incrementar descargas y agregar a biblioteca si no lo tiene
-                            await incrementDownloads(gameId);
-                            await addToLibrary(gameId);
-                            showAchievement('Juego agregado a tu biblioteca');
-                        } else {
-                            showAchievement('Abriendo juego...');
-                        }
-                    };
-                    
-                    showPage('details-page');
-                }
-            } catch (error) {
-                console.error('Error loading game details:', error);
-            }
-        }
-        
-        // Incrementar contador de descargas
-        async function incrementDownloads(gameId) {
-            try {
-                const gameRef = ref(database, `games/${gameId}`);
-                const snapshot = await get(gameRef);
-                
-                if (snapshot.exists()) {
-                    const game = snapshot.val();
-                    await update(gameRef, {
-                        downloads: (game.downloads || 0) + 1
-                    });
-                }
-            } catch (error) {
-                console.error('Error incrementing downloads:', error);
-            }
-        }
-        
-        // Hacer funciones globales
-        window.viewGameDetails = viewGameDetails;
-        
-        // Cargar página de tendencias
-        async function loadTrendsPage() {
-            try {
-                // Contar usuarios registrados (siempre, independiente de si hay juegos)
-                const usersRef = ref(database, 'users');
-                const usersSnapshot = await get(usersRef);
-                const totalUsers = usersSnapshot.exists() ? Object.keys(usersSnapshot.val()).length : 0;
-                
-                console.log('Total users in database:', totalUsers); // Debug
-                
-                const gamesRef = ref(database, 'games');
-                const snapshot = await get(gamesRef);
-                
-                if (snapshot.exists()) {
-                    const allGames = Object.values(snapshot.val());
-                    
-                    // Calcular estadísticas globales
-                    const totalDownloads = allGames.reduce((sum, game) => sum + (game.downloads || 0), 0);
-                    const totalGames = allGames.length;
-                    
-                    // Actualizar estadísticas
-                    document.getElementById('trendsStatsGrid').innerHTML = `
-                        <div style="background: rgba(0,255,136,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(0,255,136,0.3);">
-                            <div style="font-size: 2rem; font-weight: bold; color: var(--accent); margin-bottom: 5px;">${totalDownloads.toLocaleString()}</div>
-                            <div style="color: var(--text-dim); font-size: 0.9rem;">Total Descargas</div>
-                        </div>
-                        <div style="background: rgba(255,136,0,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,136,0,0.3);">
-                            <div style="font-size: 2rem; font-weight: bold; color: var(--accent-2); margin-bottom: 5px;">${totalGames}</div>
-                            <div style="color: var(--text-dim); font-size: 0.9rem;">Juegos Disponibles</div>
-                        </div>
-                        <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1);">
-                            <div style="font-size: 2rem; font-weight: bold; color: var(--text-main); margin-bottom: 5px;">${totalUsers}</div>
-                            <div style="color: var(--text-dim); font-size: 0.9rem;">Usuarios Registrados</div>
-                        </div>
-                    `;
-                    
-                    // Top juegos ordenados por descargas
-                    const topGames = allGames.sort((a, b) => (b.downloads || 0) - (a.downloads || 0)).slice(0, 3);
-                    
-                    let html = '';
-                    topGames.forEach((game, index) => {
-                        const badges = ['var(--accent)', 'var(--accent-2)', 'rgba(255,255,255,0.2)'];
-                        const badgeColors = ['#000', '#000', 'var(--text-main)'];
-                        html += `
-                            <div class="game-card" onclick="viewGameDetails('${game.id}')" style="position: relative; cursor: pointer;">
-                                <div style="position: absolute; top: 10px; right: 10px; background: ${badges[index]}; color: ${badgeColors[index]}; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.8rem;">#${index + 1}</div>
-                                <div class="game-thumb" style="background-image: url('${game.image}'); background-size: cover; background-position: center;"></div>
-                                <div class="game-info" style="padding: 20px;">
-                                    <h4>${game.name}</h4>
-                                    <p style="color: var(--text-dim); font-size: 0.9rem;">${game.category}</p>
-                                    <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-                                        <p style="font-weight: bold; color: var(--accent);">${game.price === 0 ? 'GRATIS' : '💎 ' + game.price}</p>
-                                        <span style="color: var(--accent-2); font-size: 0.85rem;">↗ ${game.downloads || 0} descargas</span>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    });
-                    
-                    document.getElementById('topGamesGrid').innerHTML = html || '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No hay juegos disponibles</p>';
-                } else {
-                    document.getElementById('topGamesGrid').innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No hay juegos disponibles</p>';
-                    document.getElementById('trendsStatsGrid').innerHTML = `
-                        <div style="background: rgba(0,255,136,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(0,255,136,0.3);">
-                            <div style="font-size: 2rem; font-weight: bold; color: var(--accent); margin-bottom: 5px;">0</div>
-                            <div style="color: var(--text-dim); font-size: 0.9rem;">Total Descargas</div>
-                        </div>
-                        <div style="background: rgba(255,136,0,0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,136,0,0.3);">
-                            <div style="font-size: 2rem; font-weight: bold; color: var(--accent-2); margin-bottom: 5px;">0</div>
-                            <div style="color: var(--text-dim); font-size: 0.9rem;">Juegos Disponibles</div>
-                        </div>
-                        <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1);">
-                            <div style="font-size: 2rem; font-weight: bold; color: var(--text-main); margin-bottom: 5px;">${totalUsers}</div>
-                            <div style="color: var(--text-dim); font-size: 0.9rem;">Usuarios Registrados</div>
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error('Error loading trends:', error);
-            }
-        }
-        
-        // Cargar biblioteca del usuario
-        async function loadLibraryPage() {
-            console.log('Loading library page, currentUser:', currentUser);
-            
-            // Verificar si hay usuario en localStorage
-            const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
-            const user = currentUser || storedUser;
-            
-            if (!user || !user.id) {
-                document.getElementById('myLibraryGamesGrid').innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Inicia sesión para ver tu biblioteca</p>';
-                return;
-            }
-            
-            try {
-                const userRef = ref(database, `users/${user.id}/library`);
-                const snapshot = await get(userRef);
-                
-                console.log('Library snapshot exists:', snapshot.exists());
-                
-                if (snapshot.exists()) {
-                    const libraryIds = Object.keys(snapshot.val());
-                    console.log('Library IDs:', libraryIds);
-                    
-                    const gamesRef = ref(database, 'games');
-                    const gamesSnapshot = await get(gamesRef);
-                    
-                    if (gamesSnapshot.exists()) {
-                        const allGames = gamesSnapshot.val();
-                        const libraryGames = libraryIds
-                            .map(id => allGames[id])
-                            .filter(game => game); // Filtrar juegos que ya no existen
-                        
-                        console.log('Library games:', libraryGames);
-                        
-                        if (libraryGames.length > 0) {
-                            let html = '';
-                            libraryGames.forEach(game => {
-                                html += `
-                                    <div class="game-card" onclick="viewGameDetails('${game.id}')" style="cursor: pointer;">
-                                        <div class="game-thumb" style="background-image: url('${game.image}'); background-size: cover; background-position: center;"></div>
-                                        <div class="game-info" style="padding: 20px;">
-                                            <h4>${game.name}</h4>
-                                            <p style="color: var(--text-dim); font-size: 0.9rem;">${game.category}</p>
-                                            <div style="margin-top: 10px;">
-                                                <button class="btn-play" style="padding: 8px 15px; font-size: 0.8rem; width: 100%;" onclick="event.stopPropagation(); window.open('${game.url}', '_blank')">JUGAR</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                `;
-                            });
-                            document.getElementById('myLibraryGamesGrid').innerHTML = html;
-                        } else {
-                            document.getElementById('myLibraryGamesGrid').innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No has descargado ningún juego aún</p>';
-                        }
-                    } else {
-                        document.getElementById('myLibraryGamesGrid').innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No hay juegos disponibles</p>';
-                    }
-                } else {
-                    document.getElementById('myLibraryGamesGrid').innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">No has descargado ningún juego aún</p>';
-                }
-            } catch (error) {
-                console.error('Error loading library:', error);
-                document.getElementById('myLibraryGamesGrid').innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 40px; grid-column: 1/-1;">Error al cargar la biblioteca</p>';
-            }
-        }
-        
-        // Verificar si el juego ya está en la biblioteca
-        async function checkIfInLibrary(gameId) {
-            const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
-            const user = currentUser || storedUser;
-            
-            if (!user || !user.id) {
-                return false;
-            }
-            
-            try {
-                const libraryRef = ref(database, `users/${user.id}/library/${gameId}`);
-                const snapshot = await get(libraryRef);
-                return snapshot.exists();
-            } catch (error) {
-                console.error('Error checking library:', error);
-                return false;
-            }
-        }
-        
-        // Agregar juego a biblioteca cuando se descarga
-        async function addToLibrary(gameId) {
-            const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
-            const user = currentUser || storedUser;
-            
-            if (!user || !user.id) {
-                console.log('No user logged in, cannot add to library');
-                return;
-            }
-            
-            try {
-                console.log('Adding game to library:', gameId, 'for user:', user.id);
-                await set(ref(database, `users/${user.id}/library/${gameId}`), true);
-                console.log('Game added to library successfully');
-            } catch (error) {
-                console.error('Error adding to library:', error);
-            }
-        }
-
-        async function closeGame() {
-            overlay.style.display = 'none';
-            clearInterval(gameInterval);
-            
-            // Limpiar estado de juego en Firebase
-            if (currentUser && currentUser.id) {
-                try {
-                    await update(ref(database, `users/${currentUser.id}`), {
-                        currentGame: null
-                    });
-                } catch (error) {
-                    console.error('Error clearing game status:', error);
-                }
-            }
-        }
-
-        // --- SNAKE ---
-        function initSnake() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 400; canvas.height = 400;
-            container.appendChild(canvas);
-            const ctx = canvas.getContext('2d');
-            let box = 20; let snake = [{x: 200, y: 200}];
-            let food = {x: 100, y: 100}; let d = "RIGHT";
-
-            document.onkeydown = e => {
-                if(e.key === "ArrowLeft" && d !== "RIGHT") d = "LEFT";
-                if(e.key === "ArrowUp" && d !== "DOWN") d = "UP";
-                if(e.key === "ArrowRight" && d !== "LEFT") d = "RIGHT";
-                if(e.key === "ArrowDown" && d !== "UP") d = "DOWN";
-            };
-
-            gameInterval = setInterval(() => {
-                ctx.fillStyle = "black"; ctx.fillRect(0,0,400,400);
-                ctx.fillStyle = "#00ff88";
-                snake.forEach(s => ctx.fillRect(s.x, s.y, box, box));
-                ctx.fillStyle = "#ff0077"; ctx.fillRect(food.x, food.y, box, box);
-                
-                let nx = snake[0].x, ny = snake[0].y;
-                if(d === "LEFT") nx -= box; if(d === "UP") ny -= box;
-                if(d === "RIGHT") nx += box; if(d === "DOWN") ny += box;
-
-                if(nx === food.x && ny === food.y) {
-                    score++; stat.innerText = "SCORE: " + score;
-                    if(score == 5) showAchievement("¡RECOLECTOR DE DATOS! 🐍");
-                    food = {x: Math.floor(Math.random()*19)*20, y: Math.floor(Math.random()*19)*20};
-                } else { snake.pop(); }
-
-                let head = {x: nx, y: ny};
-                if(nx<0 || nx>=400 || ny<0 || ny>=400 || snake.some(s=>s.x===nx && s.y===ny)) {
-                    clearInterval(gameInterval); closeGame();
-                }
-                snake.unshift(head);
-            }, 100);
-        }
-
-        // --- PONG ---
-        function initPong() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 600; canvas.height = 350;
-            container.appendChild(canvas);
-            const ctx = canvas.getContext('2d');
-            let py = 150, by = 175, bx = 300, vx = 5, vy = 5;
-
-            canvas.onmousemove = e => py = e.clientY - canvas.getBoundingClientRect().top - 40;
-
-            gameInterval = setInterval(() => {
-                ctx.fillStyle = "black"; ctx.fillRect(0,0,600,400);
-                ctx.fillStyle = "#60efff"; ctx.fillRect(10, py, 10, 80);
-                ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(bx, by, 8, 0, 7); ctx.fill();
-                
-                bx += vx; by += vy;
-                if(by<0 || by>350) vy *= -1;
-                if(bx<20 && by>py && by<py+80) { vx *= -1.1; score++; stat.innerText = "SCORE: " + score; }
-                if(bx>600) vx *= -1;
-                if(bx<0) { clearInterval(gameInterval); closeGame(); }
-            }, 1000/60);
-        }
-
-        // --- CLICKER ---
-        function initClicker() {
-            container.innerHTML = `<div onclick="score++; stat.innerText='MINADO: '+score; if(score==20) showAchievement('MAGNATE CRYPTO 💎');" style="font-size:10rem; cursor:pointer; transition:0.1s" onmousedown="this.style.transform='scale(0.8)'" onmouseup="this.style.transform='scale(1)'">💎</div>`;
-        }
-    </script>
+    <script type="module" src="js/main.js"></script>
 </body>
+
 </html>
