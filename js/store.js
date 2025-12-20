@@ -132,6 +132,28 @@ export async function loadStoreGames() {
         if (snapshot.exists()) {
             const allGames = Object.values(snapshot.val());
 
+            // Hero Banner: Most Downloaded Game
+            if (allGames.length > 0) {
+                try {
+                    const mostPlayed = [...allGames].sort((a, b) => (b.downloads || 0) - (a.downloads || 0))[0];
+                    const heroSection = document.getElementById('hero-section');
+                    const heroTitle = document.getElementById('hero-title');
+                    const heroDesc = document.getElementById('hero-desc');
+                    const heroBtn = document.getElementById('hero-btn');
+
+                    if (mostPlayed && heroSection) {
+                        heroTitle.textContent = mostPlayed.name.toUpperCase();
+                        heroDesc.textContent = mostPlayed.shortDescription;
+                        // Use the cleaned up style from styles.css but override image
+                        heroSection.style.backgroundImage = `linear-gradient(to right, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.4)), url('${mostPlayed.image}')`;
+
+                        heroBtn.onclick = () => viewGameDetails(mostPlayed.id);
+                    }
+                } catch (e) {
+                    console.error("Error updating hero banner:", e);
+                }
+            }
+
             // Sugeridos para ti (aleatorios, máximo 6)
             const shuffled = [...allGames].sort(() => 0.5 - Math.random());
             const suggestedGames = shuffled.slice(0, 6);
