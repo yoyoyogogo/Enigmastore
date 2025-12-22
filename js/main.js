@@ -99,6 +99,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     } else {
         updateUIForAuthState(false);
+        // Mostrar modal de autenticación si no hay usuario
+        setTimeout(() => {
+            const modal = document.getElementById('authModal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }, 500);
     }
 
     // Auth Modal Close logic
