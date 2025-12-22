@@ -121,29 +121,4 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Initial UI Setup
     if (window.toggleAuthForm) window.toggleAuthForm('login');
     loadStoreGames();
-
-    // Mobile Menu Logic
-    const menuToggle = document.getElementById('mobile-menu-toggle');
-    const nav = document.querySelector('nav');
-    
-    if (menuToggle && nav) {
-        menuToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            nav.classList.toggle('active');
-        });
-
-        // Close menu when clicking outside
-        document.addEventListener('click', (e) => {
-            if (nav.classList.contains('active') && !nav.contains(e.target) && e.target !== menuToggle) {
-                nav.classList.remove('active');
-            }
-        });
-
-        // Close menu when clicking a link
-        nav.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                nav.classList.remove('active');
-            });
-        });
-    }
 });

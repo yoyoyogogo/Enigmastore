@@ -39,19 +39,22 @@ export async function uploadGame(event) {
             authorId: currentUser.id,
             createdAt: Date.now(),
             downloads: 0,
-            rating: 0
+            rating: 0,
+            approved: false  // 🔒 Sistema de moderación: False por defecto
         };
 
         // Guardar en Firebase
         await set(ref(database, `games/${gameId}`), gameData);
 
         // Mostrar mensaje de éxito
-        document.getElementById('uploadSuccess').style.display = 'block';
+        const successEl = document.getElementById('uploadSuccess');
+        successEl.innerHTML = '✅ ¡Juego publicado exitosamente!';
+        successEl.style.display = 'block';
         document.getElementById('uploadGameForm').reset();
 
         // Ocultar mensaje después de 3 segundos
         setTimeout(() => {
-            document.getElementById('uploadSuccess').style.display = 'none';
+            successEl.style.display = 'none';
         }, 3000);
 
         // Recargar mis juegos
@@ -85,6 +88,7 @@ export async function loadMyGames() {
             if (myGames.length > 0) {
                 let html = '';
                 myGames.forEach(game => {
+                    // Sistema de moderación invisible - No mostrar badges para trollear spammers 😎
                     html += `
                         <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
                             <div style="display: flex; align-items: center; gap: 20px;">
@@ -130,7 +134,8 @@ export async function loadStoreGames() {
         const snapshot = await get(gamesRef);
 
         if (snapshot.exists()) {
-            const allGames = Object.values(snapshot.val());
+            // 🔒 FILTRO DE MODERACIÓN: Solo mostrar juegos aprobados en la tienda
+            const allGames = Object.values(snapshot.val()).filter(game => game.approved === true);
 
             // Hero Banner: Most Downloaded Game
             if (allGames.length > 0) {
@@ -284,7 +289,8 @@ export async function loadTrendsPage() {
         const topGamesGrid = document.getElementById('topGamesGrid');
 
         if (snapshot.exists()) {
-            const allGames = Object.values(snapshot.val());
+            // 🔒 FILTRO DE MODERACIÓN: Solo mostrar juegos aprobados en tendencias
+            const allGames = Object.values(snapshot.val()).filter(game => game.approved === true);
 
             // Calcular estadísticas globales
             const totalDownloads = allGames.reduce((sum, game) => sum + (game.downloads || 0), 0);
