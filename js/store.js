@@ -134,8 +134,13 @@ export async function loadStoreGames() {
         const snapshot = await get(gamesRef);
 
         if (snapshot.exists()) {
-            // 🔒 FILTRO DE MODERACIÓN: Solo mostrar juegos aprobados en la tienda
-            const allGames = Object.values(snapshot.val()).filter(game => game.approved === true);
+            // 🔒 FILTRO DE MODERACIÓN TROLLEO: 
+            // - Usuarios normales: Solo ven juegos aprobados
+            // - Creador: Ve sus propios juegos aunque no estén aprobados (para trollear)
+            const userId = currentUser ? currentUser.id : null;
+            const allGames = Object.values(snapshot.val()).filter(game =>
+                game.approved === true || game.authorId === userId
+            );
 
             // Hero Banner: Most Downloaded Game
             if (allGames.length > 0) {
@@ -289,8 +294,11 @@ export async function loadTrendsPage() {
         const topGamesGrid = document.getElementById('topGamesGrid');
 
         if (snapshot.exists()) {
-            // 🔒 FILTRO DE MODERACIÓN: Solo mostrar juegos aprobados en tendencias
-            const allGames = Object.values(snapshot.val()).filter(game => game.approved === true);
+            // 🔒 FILTRO DE MODERACIÓN TROLLEO: Creador ve sus juegos aunque no estén aprobados
+            const userId = currentUser ? currentUser.id : null;
+            const allGames = Object.values(snapshot.val()).filter(game =>
+                game.approved === true || game.authorId === userId
+            );
 
             // Calcular estadísticas globales
             const totalDownloads = allGames.reduce((sum, game) => sum + (game.downloads || 0), 0);
